@@ -2,6 +2,7 @@ package com.realisticrain.client.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -237,6 +238,7 @@ public final class RealisticRainRenderer {
         RenderSystem.setShaderTexture(0, tex);
         BufferBuilder buf = tesselator.getBuilder();
         buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
+        boolean any = false;
 
         int idx = 0;
         for (int dz = -radius; dz <= radius; dz++) {
@@ -297,9 +299,14 @@ public final class RealisticRainRenderer {
                 buf.vertex(bx + px, by, bz + pz).uv(u1, vBot).color(r, g, b, a).uv2(light).endVertex();
                 buf.vertex(tx + px, ty, tz + pz).uv(u1, vTop).color(r, g, b, a).uv2(light).endVertex();
                 buf.vertex(tx - px, ty, tz - pz).uv(u0, vTop).color(r, g, b, a).uv2(light).endVertex();
+                any = true;
             }
         }
-        tesselator.end();
+        if (any) {
+            BufferUploader.drawWithShader(buf.end());
+        } else {
+            buf.end().release();
+        }
     }
 
     private static int columnHash(int x, int z) {

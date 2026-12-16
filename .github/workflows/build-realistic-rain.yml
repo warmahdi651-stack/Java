@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -77,10 +77,22 @@ jobs:
                       json_count += 1
               refmap = json.loads(z.read('realisticrain.refmap.json').decode('utf-8'))
               mappings = refmap.get('mappings', {})
-              assert mappings, f"refmap has no mappings: {refmap}"
-              print(f"Validated {json_count} JSON/mcmeta files; refmap targets: {list(mappings.keys())}")
+              lr = mappings.get('com/realisticrain/mixin/LevelRendererMixin', {})
+              assert 'renderSnowAndRain' in lr and 'tickRain' in lr, f"Missing expected mixin mappings: {refmap}"
+              print(f"Validated {json_count} JSON/mcmeta files; mixin mappings: {lr}")
               mods_toml = z.read('META-INF/mods.toml').decode('utf-8')
               assert '${' not in mods_toml, f"Unexpanded placeholder in mods.toml:\n{mods_toml}"
+              # Confirm JUnit tests ran and produced XML report
+              import glob, xml.etree.ElementTree as ET
+              reports = glob.glob('build/test-results/test/TEST-*.xml')
+              assert reports, "No JUnit test reports found!"
+              total_tests = sum(int(ET.parse(r).getroot().attrib['tests']) for r in reports)
+              total_fail = sum(int(ET.parse(r).getroot().attrib['failures']) + int(ET.parse(r).getroot().attrib['errors']) for r in reports)
+              assert total_tests >= 3 and total_fail == 0, f"Unexpected test results: tests={total_tests}, fail={total_fail}"
+              # Confirm bytecode was reobfuscated to SRG (e.g. m_6810_ / m_7898_ / m_109... method names)
+              puddle_cls = z.read('com/realisticrain/block/RainPuddleBlock.class')
+              assert b'm_' in puddle_cls and b'renderSnowAndRain' not in puddle_cls, "RainPuddleBlock.class does not appear SRG-reobfuscated"
+              print(f"Tests passed: {total_tests}/{total_tests}; SRG reobfuscation verified.")
           PY
 
       - uses: actions/upload-artifact@v4

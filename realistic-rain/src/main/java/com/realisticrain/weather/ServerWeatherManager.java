@@ -36,12 +36,12 @@ public class ServerWeatherManager {
         data.tickManualStage();
         data.tickManualWind();
 
-        boolean vanillaRain = level.isRaining();
-        boolean vanillaThunder = level.isThundering();
+        boolean vanillaRain = level.getLevelData().isRaining();
+        boolean vanillaThunder = level.getLevelData().isThundering();
         float vanillaRainLvl = level.getRainLevel(1.0F);
 
         // If player slept in a bed or ran vanilla /weather clear while manual stage was raining, honor it
-        if (data.isManualStage() && data.getStage().isRaining() && !vanillaRain && vanillaRainLvl < 0.05F) {
+        if (data.isManualStage() && data.getStage().isRaining() && !vanillaRain) {
             data.setManualStage(false, 0);
         }
 
@@ -202,6 +202,12 @@ public class ServerWeatherManager {
             }
         } else {
             level.setWeatherParameters(0, 12000, stage.vanillaRain, stage.vanillaThunder);
+            level.setRainLevel(Math.max(level.getRainLevel(1.0F), Math.max(0.35F, stage.targetIntensity * 0.75F)));
+            if (stage.vanillaThunder) {
+                level.setThunderLevel(Math.max(level.getThunderLevel(1.0F), 0.75F));
+            } else {
+                level.setThunderLevel(0.0F);
+            }
             data.setStage(stage);
             data.setTargetIntensity(stage.targetIntensity);
             data.setIntensity(Math.max(data.getIntensity(), stage.targetIntensity * 0.65F));

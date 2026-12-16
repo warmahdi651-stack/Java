@@ -169,6 +169,9 @@ public final class ScreenDropletsRenderer {
         }
 
         if (!DROPLETS.isEmpty() && RainClientConfig.ENABLE_SCREEN_DROPLETS.get()) {
+            // Re-bind POSITION_TEX_COLOR because GuiGraphics.blit above switches to POSITION_TEX
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             float opacityMul = RainClientConfig.SCREEN_DROPLET_OPACITY.get().floatValue();
             Tesselator tess = Tesselator.getInstance();
             for (int v = 0; v < DROP_TEX.length; v++) {
