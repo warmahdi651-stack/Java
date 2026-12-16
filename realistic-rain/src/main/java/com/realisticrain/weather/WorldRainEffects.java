@@ -96,7 +96,7 @@ public final class WorldRainEffects {
             if (RainCommonConfig.SOAK_EXPOSED_SPONGES.get() && intensity >= 0.78F
                 && state.is(Blocks.SPONGE) && rand.nextFloat() < 0.025F * intensity) {
                 level.setBlock(pos, Blocks.WET_SPONGE.defaultBlockState(), Block.UPDATE_ALL);
-                level.playSound(null, pos, SoundEvents.SPONGE_ABSORB, SoundSource.BLOCKS, 0.5F, 1.05F);
+                level.playSound(null, pos, ModSounds.PUDDLE_STEP.get(), SoundSource.BLOCKS, 0.45F, 0.82F);
             }
 
             // 5. Exposed lit campfires hiss and may extinguish in severe downpour/hail storms
