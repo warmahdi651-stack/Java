@@ -21,6 +21,11 @@ public class WeatherSavedData extends SavedData {
     private boolean manualStage = false;
     private int manualStageTicks = 0;
     private boolean wasRaining = false;
+    private int floodTicks = 0;
+    private float floodIntensity = 0.0F;
+    private float floodAngle = 0.85F;
+    private int floodCheckCooldown = 200;
+    private boolean wasFlooding = false;
 
     public static WeatherSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(WeatherSavedData::load, WeatherSavedData::new, DATA_NAME);
@@ -38,6 +43,10 @@ public class WeatherSavedData extends SavedData {
         data.rainbowTimer = Mth.clamp(tag.getFloat("RainbowTimer"), 0.0F, 3600.0F);
         data.stageHoldTicks = Math.max(0, tag.getInt("StageHoldTicks"));
         data.wasRaining = tag.getBoolean("WasRaining");
+        data.floodTicks = Math.max(0, tag.getInt("FloodTicks"));
+        data.floodIntensity = Mth.clamp(tag.getFloat("FloodIntensity"), 0.0F, 1.0F);
+        data.floodAngle = tag.contains("FloodAngle") ? tag.getFloat("FloodAngle") : 0.85F;
+        data.wasFlooding = tag.getBoolean("WasFlooding");
         return data;
     }
 
@@ -53,6 +62,10 @@ public class WeatherSavedData extends SavedData {
         tag.putFloat("RainbowTimer", rainbowTimer);
         tag.putInt("StageHoldTicks", stageHoldTicks);
         tag.putBoolean("WasRaining", wasRaining);
+        tag.putInt("FloodTicks", floodTicks);
+        tag.putFloat("FloodIntensity", floodIntensity);
+        tag.putFloat("FloodAngle", floodAngle);
+        tag.putBoolean("WasFlooding", wasFlooding);
         return tag;
     }
 
@@ -98,4 +111,19 @@ public class WeatherSavedData extends SavedData {
 
     public boolean wasRaining() { return wasRaining; }
     public void setWasRaining(boolean wasRaining) { this.wasRaining = wasRaining; setDirty(); }
+
+    public int getFloodTicks() { return floodTicks; }
+    public void setFloodTicks(int ticks) { this.floodTicks = Math.max(0, ticks); setDirty(); }
+
+    public float getFloodIntensity() { return floodIntensity; }
+    public void setFloodIntensity(float value) { this.floodIntensity = Mth.clamp(value, 0.0F, 1.0F); setDirty(); }
+
+    public float getFloodAngle() { return floodAngle; }
+    public void setFloodAngle(float angle) { this.floodAngle = angle; setDirty(); }
+
+    public int getFloodCheckCooldown() { return floodCheckCooldown; }
+    public void setFloodCheckCooldown(int ticks) { this.floodCheckCooldown = Math.max(0, ticks); }
+
+    public boolean wasFlooding() { return wasFlooding; }
+    public void setWasFlooding(boolean wasFlooding) { this.wasFlooding = wasFlooding; setDirty(); }
 }

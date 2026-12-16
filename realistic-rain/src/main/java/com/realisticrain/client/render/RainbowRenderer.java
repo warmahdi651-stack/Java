@@ -51,7 +51,7 @@ public final class RainbowRenderer {
     };
 
     private static final int SEGMENTS = 84;
-    private static final float DIST = 96.0F;
+    private static final float DIST = 84.0F;
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) {
@@ -69,11 +69,11 @@ public final class RainbowRenderer {
             return;
         }
 
-        float strength = ClientWeatherState.getRainbow();
+        float pt = event.getPartialTick();
+        float strength = ClientWeatherState.getRainbow(pt);
         if (strength <= 0.01F) {
             return;
         }
-        float pt = event.getPartialTick();
         float exposure = ShelterAnalyzer.getExposure();
         if (exposure <= 0.08F || ShelterAnalyzer.getSurfaceProximity() <= 0.15F) {
             return;

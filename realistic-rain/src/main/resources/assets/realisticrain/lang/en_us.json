@@ -1,5 +1,6 @@
 {
   "block.realisticrain.rain_puddle": "Rain Puddle",
+  "block.realisticrain.flood_water": "Floodwater",
   "subtitles.realisticrain.puddle_step": "Footsteps splash in puddle",
   "subtitles.realisticrain.puddle_splash": "Puddle splashes",
   "subtitles.realisticrain.water_drip": "Rainwater drips",
@@ -17,7 +18,12 @@
   "realisticrain.stage.storm": "Downpour Storm",
   "realisticrain.stage.hail": "Hailstorm",
 
-  "realisticrain.command.status": "[Realistic Rain] Stage: %s | Intensity: %s%% | Wetness: %s%% | Wind: %s (%s°) | Rainbow: %s%% | Puddles: %s",
+  "realisticrain.command.status": "[Realistic Rain] Stage: %s | Intensity: %s%% | Wetness: %s%% | Wind: %s (%s°) | Flood: %s%% | Rainbow: %s%% | Puddles: %s",
+  "realisticrain.command.flood_started": "[Realistic Rain] Flash flood triggered! Low-lying exposed ground will fill and safely recede afterward.",
+  "realisticrain.command.flood_stopped": "[Realistic Rain] Flash flood is now receding.",
+  "realisticrain.command.flood_cleared": "[Realistic Rain] Cleared %s floodwater block(s) within radius %s.",
+  "realisticrain.flood.warning": "Warning: Heavy rain is causing a rare flash flood in low-lying areas!",
+  "realisticrain.flood.receding": "The storm is easing — floodwaters are beginning to recede.",
   "realisticrain.command.set": "[Realistic Rain] Weather set to %s.",
   "realisticrain.command.wetness": "[Realistic Rain] Surface wetness set to %s%%.",
   "realisticrain.command.wind": "[Realistic Rain] Wind set to speed %s at %s°.",
@@ -29,7 +35,9 @@
   "realisticrain.command.invalid_stage": "[Realistic Rain] Unknown stage: %s. Use: clear, drizzle, sunshower, light, moderate, heavy, storm, hail.",
   "realisticrain.command.no_sky": "[Realistic Rain] This dimension has no open sky weather.",
 
-  "realisticrain.config.title": "Realistic Rain v1.1 Settings",
+  "realisticrain.config.title": "Realistic Rain v1.2 Settings",
+  "realisticrain.config.author": "Created by Warmahdi",
+  "realisticrain.config.floods": "Rare Flash Floods: %s",
   "realisticrain.config.tab_graphics": "Graphics & Sky",
   "realisticrain.config.tab_world": "Effects, Audio & World",
   "realisticrain.config.quality": "Quality Preset: %s",

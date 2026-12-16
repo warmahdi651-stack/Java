@@ -60,8 +60,9 @@ public final class StormSkyRenderer {
         }
 
         float pt = event.getPartialTick();
-        float cover = ClientWeatherState.getCloudCover(pt);
-        float intensity = ClientWeatherState.getIntensity(pt);
+        float biomePrecip = ClientWeatherState.getBiomePrecipFactor();
+        float cover = ClientWeatherState.getCloudCover(pt) * (0.28F + 0.72F * biomePrecip);
+        float intensity = ClientWeatherState.getIntensity(pt) * biomePrecip;
         if (cover <= 0.02F && intensity <= 0.02F) {
             return;
         }
@@ -114,16 +115,16 @@ public final class StormSkyRenderer {
         try {
             if (cover > 0.02F) {
                 RenderSystem.setShaderTexture(0, TEX_CLOUDS);
-                // Upper slower parallax layer
+                // Upper slower parallax layer (radius 94 avoids clipping even at 2-chunk tiny render distance)
                 float upperAlpha = Mth.clamp(cover * (sunshower ? 0.42F : 0.62F) * surface, 0.0F, 0.72F);
-                drawCloudDome(mat, 40.0F, 128.0F, 2.2F, scrollU * 0.55F + 0.37F, scrollV * 0.55F - 0.19F,
+                drawCloudDome(mat, 38.0F, 94.0F, 2.2F, scrollU * 0.55F + 0.37F, scrollV * 0.55F - 0.19F,
                     baseR * 1.12F, baseG * 1.12F, baseB * 1.15F, upperAlpha,
                     twilight, sunX, boltFlash, boltDX, boltDZ, sheetFlash, sheetDX, sheetDZ);
 
                 // Lower darker faster billowing storm belly
                 float lowerAlpha = Mth.clamp((cover - 0.12F) / 0.88F * (sunshower ? 0.26F : 0.74F) * surface, 0.0F, 0.80F);
                 if (lowerAlpha > 0.015F) {
-                    drawCloudDome(mat, 30.0F, 118.0F, 3.1F, scrollU, scrollV,
+                    drawCloudDome(mat, 28.0F, 88.0F, 3.1F, scrollU, scrollV,
                         baseR * 0.86F, baseG * 0.88F, baseB * 0.94F, lowerAlpha,
                         twilight * 0.85F, sunX, boltFlash * 1.15F, boltDX, boltDZ, sheetFlash * 1.25F, sheetDX, sheetDZ);
                 }
@@ -239,7 +240,7 @@ public final class StormSkyRenderer {
         buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         boolean any = false;
 
-        float dist = 94.0F;
+        float dist = 80.0F;
         float topY = 26.0F;
         float botY = -6.0F;
         float baseR = Mth.lerp(day, 0.09F, Mth.lerp(storminess, 0.56F, 0.36F));

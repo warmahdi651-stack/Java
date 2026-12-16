@@ -10,7 +10,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.FogType;
 import net.minecraftforge.client.event.ViewportEvent;
 
@@ -49,8 +48,7 @@ public final class AtmosphereRenderer {
 
         float pt = (float) event.getPartialTick();
         float rain = ClientWeatherState.getEffectiveRainIntensity(pt);
-        boolean isSnow = ClientWeatherState.getLocalPrecipitation() == Biome.Precipitation.SNOW;
-        float snowDriver = isSnow ? ClientWeatherState.getIntensity(pt) * 0.62F : 0.0F;
+        float snowDriver = ClientWeatherState.getEffectiveSnowIntensity(pt) * 0.62F;
         float wetness = ClientWeatherState.getWetness(pt);
         float postRainHaze = Math.max(0.0F, wetness - rain) * 0.42F;
         float stageFogScale = ClientWeatherState.getStage().isSunshower() ? 0.35F : 1.0F;
@@ -102,8 +100,7 @@ public final class AtmosphereRenderer {
 
         float pt = (float) event.getPartialTick();
         float rain = ClientWeatherState.getEffectiveRainIntensity(pt);
-        boolean isSnow = ClientWeatherState.getLocalPrecipitation() == Biome.Precipitation.SNOW;
-        float snow = isSnow ? ClientWeatherState.getIntensity(pt) : 0.0F;
+        float snow = ClientWeatherState.getEffectiveSnowIntensity(pt);
         float wetness = ClientWeatherState.getWetness(pt);
         float flash = RainClientConfig.ENABLE_LIGHTNING_FLASH.get() ? ClientWeatherState.getLightningFlash(pt) : 0.0F;
         if (rain <= 0.02F && snow <= 0.02F && wetness <= 0.05F && flash <= 0.01F) {

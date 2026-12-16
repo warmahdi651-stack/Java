@@ -3,6 +3,7 @@ package com.realisticrain.client.sound;
 import com.realisticrain.client.ClientWeatherState;
 import com.realisticrain.client.ShelterAnalyzer;
 import com.realisticrain.config.RainClientConfig;
+import com.realisticrain.config.RainCommonConfig;
 import com.realisticrain.sound.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.FogType;
+import net.minecraftforge.fml.ModList;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -33,6 +35,7 @@ public final class RainSoundEngine {
     private static FadingRainSound wind;
     private static FadingRainSound muffled;
     private static FadingRainSound leafRustle;
+    private static FadingRainSound floodRush;
     private static final Map<ShelterAnalyzer.RoofMaterial, FadingRainSound> ROOF_SOUNDS =
         new EnumMap<>(ShelterAnalyzer.RoofMaterial.class);
 
@@ -50,7 +53,10 @@ public final class RainSoundEngine {
         }
 
         float master = Mth.clamp(RainClientConfig.AUDIO_VOLUME_MULTIPLIER.get().floatValue(), 0.0F, 2.0F);
-        if (master <= 0.01F) {
+        // Also bail early if MC's Master or Weather slider is muted to avoid respawn-spamming skipped SoundInstances
+        if (master <= 0.01F
+            || mc.options.getSoundSourceVolume(SoundSource.MASTER) <= 0.001F
+            || mc.options.getSoundSourceVolume(SoundSource.WEATHER) <= 0.001F) {
             silenceAll();
             return;
         }
@@ -76,16 +82,25 @@ public final class RainSoundEngine {
         float muffledVol = rain * indoor * surface * (0.28F + 0.72F * Mth.clamp(rain * 1.25F, 0.0F, 1.0F)) * 0.50F * master;
         muffled = updateLayer(sm, muffled, ModSounds.RAIN_MUFFLED.get(), muffledVol, 0.95F + rain * 0.06F);
 
+        // When Realistic Wind is installed, soften duplicate wind/leaf loops so both mods blend cleanly
+        float windCompanionScale = (RainCommonConfig.COORDINATE_WITH_REALISTIC_WIND.get() && ModList.get().isLoaded("realisticwind")) ? 0.25F : 1.0F;
+
         // 3. Dynamic gusting storm wind (also heard softly in snowy blizzards, silent deep underground)
         float windAudible = Mth.clamp((windSpd - 0.28F) / 0.76F, 0.0F, 1.0F)
             * (0.20F + 0.80F * exposure) * surface
             * Math.max(rain, ClientWeatherState.getIntensity(1.0F) * 0.72F);
-        wind = updateLayer(sm, wind, ModSounds.RAIN_WIND.get(), windAudible * 0.46F * master, 0.80F + windSpd * 0.32F);
+        wind = updateLayer(sm, wind, ModSounds.RAIN_WIND.get(), windAudible * 0.46F * windCompanionScale * master, 0.80F + windSpd * 0.32F);
 
         // 4. Wind-swept rustling tree leaves when near forest canopies
         float foliage = ShelterAnalyzer.getFoliageDensity();
-        float rustleVol = foliage * Mth.clamp((windSpd - 0.18F) / 0.68F, 0.0F, 1.0F) * surface * 0.34F * master;
+        float rustleVol = foliage * Mth.clamp((windSpd - 0.18F) / 0.68F, 0.0F, 1.0F) * surface * 0.34F * windCompanionScale * master;
         leafRustle = updateLayer(sm, leafRustle, ModSounds.LEAF_RUSTLE.get(), rustleVol, 0.90F + windSpd * 0.18F);
+
+        // 4b. Rushing floodwater roar when standing near active flash floodwater
+        float floodNear = ShelterAnalyzer.getFloodProximity();
+        float floodInt = Math.max(ClientWeatherState.getFloodIntensity(1.0F), floodNear * 0.55F);
+        float floodVol = floodNear * floodInt * (0.45F + 0.55F * exposure) * 0.56F * master;
+        floodRush = updateLayer(sm, floodRush, ModSounds.FLOOD_RUSH.get(), floodVol, 0.92F + floodInt * 0.16F);
 
         // 5. Material-specific roof patter layer (wood, metal, glass, leaves, wool/tent, stone)
         ShelterAnalyzer.RoofMaterial activeRoof = RainClientConfig.ENABLE_ROOF_AUDIO.get()
@@ -166,7 +181,7 @@ public final class RainSoundEngine {
             }
             return current;
         }
-        if (current == null || current.isStopped() || !sm.isActive(current)) {
+        if (current == null || current.isStopped() || (current.getAgeTicks() >= 4 && !sm.isActive(current))) {
             current = new FadingRainSound(event, SoundSource.WEATHER);
             current.setTarget(targetVol, pitch);
             sm.play(current);
@@ -194,6 +209,7 @@ public final class RainSoundEngine {
         if (wind != null) wind.setTarget(0.0F, 1.0F);
         if (muffled != null) muffled.setTarget(0.0F, 1.0F);
         if (leafRustle != null) leafRustle.setTarget(0.0F, 1.0F);
+        if (floodRush != null) floodRush.setTarget(0.0F, 1.0F);
         for (FadingRainSound s : ROOF_SOUNDS.values()) {
             if (s != null) s.setTarget(0.0F, 1.0F);
         }
@@ -206,6 +222,7 @@ public final class RainSoundEngine {
         stopOne(wind); wind = null;
         stopOne(muffled); muffled = null;
         stopOne(leafRustle); leafRustle = null;
+        stopOne(floodRush); floodRush = null;
         for (FadingRainSound s : ROOF_SOUNDS.values()) {
             stopOne(s);
         }

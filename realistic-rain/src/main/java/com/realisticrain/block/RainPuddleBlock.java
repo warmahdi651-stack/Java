@@ -27,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -112,7 +113,7 @@ public class RainPuddleBlock extends Block {
 
     private static boolean connectsTo(LevelReader level, BlockPos neighborPos) {
         BlockState ns = level.getBlockState(neighborPos);
-        return ns.is(ModBlocks.RAIN_PUDDLE.get()) || ns.getFluidState().is(FluidTags.WATER);
+        return ns.is(ModBlocks.RAIN_PUDDLE.get()) || ns.is(ModBlocks.FLOOD_WATER.get()) || ns.getFluidState().is(FluidTags.WATER);
     }
 
     public static void clearClientSplashCache() {
@@ -153,6 +154,14 @@ public class RainPuddleBlock extends Block {
             case WEST -> state.setValue(WEST, connectsTo(level, neighborPos));
             default -> state;
         };
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!level.isClientSide && !newState.is(this) && level instanceof ServerLevel sl) {
+            PuddleManager.adjustChunkCount(sl, new ChunkPos(pos), -1);
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
     }
 
     @Override
@@ -244,7 +253,7 @@ public class RainPuddleBlock extends Block {
 
     private static void handleClientSplash(BlockState state, Level level, BlockPos pos, Entity entity,
                                            int lvl, Vec3 vel, double horizSpeed) {
-        boolean landing = vel.y < -0.20 && entity.fallDistance > 0.45F;
+        boolean landing = vel.y < -0.22 || (vel.y < -0.14 && entity.fallDistance > 0.45F);
         boolean jumping = vel.y > 0.32;
         boolean moving = horizSpeed > 0.045 && entity.onGround();
         if (!landing && !jumping && !moving) {

@@ -185,12 +185,13 @@ public final class RealisticRainRenderer {
 
                 boolean isSnow = (precip == Biome.Precipitation.SNOW);
 
-                // Upwind rain-shadow clipping so slanted rain stops cleanly behind wide roofs/walls
+                // Geometrically accurate upwind rain-shadow clipping so slanted rain stops cleanly behind wide roofs/walls
                 int yMin = Math.max(topY, bandMinY);
                 if (!isSnow && checkRainShadow && level.hasChunkAt(mpos.set(gx - shadowDX, camBY, gz - shadowDZ))) {
                     int upwindTop = level.getHeight(Heightmap.Types.MOTION_BLOCKING, gx - shadowDX, gz - shadowDZ);
-                    if (upwindTop > topY + 2 && upwindTop <= topY + 18) {
-                        int shadowFloor = upwindTop - 2;
+                    if (upwindTop > topY + 2 && upwindTop <= topY + 20) {
+                        int maxDropShadow = Math.max(2, (int) Math.ceil(Math.hypot(shadowDX, shadowDZ) * 1.65));
+                        int shadowFloor = Math.min(upwindTop - 1, topY + maxDropShadow);
                         if (shadowFloor > yMin) {
                             yMin = shadowFloor;
                         }

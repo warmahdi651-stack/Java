@@ -14,6 +14,8 @@ The GitHub Actions workflow builds a debug APK on every push to `main` or manual
 
 ---
 
-# Realistic Rain (Minecraft 1.20.1 Forge Mod)
+# Minecraft 1.20.1 Forge Mods (by Warmahdi)
 
-A realistic rainy weather mod for Minecraft 1.20.1 Forge lives independently in [`realistic-rain/`](realistic-rain/). See [`realistic-rain/README.md`](realistic-rain/README.md) for features, commands, installation, and build details. GitHub Actions builds and uploads the `realisticrain-1.20.1-forge-jar` artifact via `.github/workflows/build-realistic-rain.yml`.
+Two standalone Minecraft 1.20.1 Forge mods live independently from the `GameTranslate` Android app:
+- **Realistic Rain v1.2.0** — [`realistic-rain/`](realistic-rain/) ([README](realistic-rain/README.md)), built via `.github/workflows/build-realistic-rain.yml` (`realisticrain-1.20.1-forge-jar`).
+- **Realistic Wind v1.0.0** — [`realistic-wind/`](realistic-wind/) ([README](realistic-wind/README.md)), built via `.github/workflows/build-realistic-wind.yml` (`realisticwind-1.20.1-forge-jar`).

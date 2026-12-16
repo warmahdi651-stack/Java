@@ -189,6 +189,7 @@ public final class PuddleManager {
                 BlockState lowerState = level.getBlockState(lower);
                 BlockState supportState = level.getBlockState(lowerSupport);
                 if (lowerState.isAir()
+                    && isExposedToRain(level, lower)
                     && supportState.isFaceSturdy(level, lowerSupport, Direction.UP)
                     && supportState.getFluidState().isEmpty()
                     && surfaceRetention(supportState) > 0.0F
@@ -223,8 +224,7 @@ public final class PuddleManager {
 
     private static void shrinkOrRemove(ServerLevel level, BlockPos pos, BlockState state, int lvl) {
         if (lvl <= 1) {
-            level.removeBlock(pos, false);
-            adjustChunkCount(level, new ChunkPos(pos), -1);
+            level.removeBlock(pos, false); // RainPuddleBlock.onRemove decrements chunk count
         } else {
             level.setBlock(pos, state.setValue(RainPuddleBlock.LEVEL, lvl - 1), Block.UPDATE_ALL);
         }
@@ -395,7 +395,7 @@ public final class PuddleManager {
         return count;
     }
 
-    private static void adjustChunkCount(ServerLevel level, ChunkPos cp, int delta) {
+    public static void adjustChunkCount(ServerLevel level, ChunkPos cp, int delta) {
         String key = chunkKey(level, cp);
         ChunkCountEntry entry = CHUNK_COUNTS.get(key);
         if (entry != null) {

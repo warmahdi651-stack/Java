@@ -1,0 +1,109 @@
+name: Build Realistic Wind Mod (Forge 1.20.1)
+
+on:
+  push:
+    paths:
+      - 'realistic-wind/**'
+      - '.github/workflows/build-realistic-wind.yml'
+  pull_request:
+    paths:
+      - 'realistic-wind/**'
+      - '.github/workflows/build-realistic-wind.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build & Verify Forge 1.20.1 JAR
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Run unit tests and build reobfuscated mod JAR
+        working-directory: realistic-wind
+        run: gradle --no-daemon --stacktrace test build reobfJar
+
+      - name: Verify built JAR contents
+        working-directory: realistic-wind
+        run: |
+          set -euo pipefail
+          ls -lh build/libs/
+          JAR=$(ls build/libs/realisticwind-1.20.1-*.jar | grep -vE '(-sources|-dev|-slim)\.jar$' | head -n 1)
+          echo "Found mod JAR: $JAR"
+          test -s "$JAR"
+          python3 - "$JAR" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              names = set(z.namelist())
+              required = [
+                  "META-INF/mods.toml",
+                  "pack.mcmeta",
+                  "realisticwind_logo.png",
+                  "assets/realisticwind/sounds.json",
+                  "assets/realisticwind/blockstates/wind_chime.json",
+                  "assets/realisticwind/models/block/wind_chime.json",
+                  "assets/realisticwind/models/item/wind_chime.json",
+                  "assets/realisticwind/lang/en_us.json",
+                  "assets/realisticwind/lang/fa_ir.json",
+                  "assets/realisticwind/textures/environment/wind_streak.png",
+                  "assets/realisticwind/textures/gui/wind_vignette.png",
+                  "assets/realisticwind/textures/block/wind_chime.png",
+                  "assets/realisticwind/textures/item/wind_chime.png",
+                  "assets/realisticwind/particles/blown_leaf.json",
+                  "assets/realisticwind/particles/cherry_petal.json",
+                  "assets/realisticwind/particles/pollen_mote.json",
+                  "assets/realisticwind/particles/sand_grain.json",
+                  "assets/realisticwind/particles/snow_drift.json",
+                  "assets/realisticwind/particles/sea_spray.json",
+                  "assets/realisticwind/sounds/wind_breeze_loop.ogg",
+                  "assets/realisticwind/sounds/wind_howl_loop.ogg",
+                  "assets/realisticwind/sounds/wind_whistle_loop.ogg",
+                  "assets/realisticwind/sounds/wind_chime_1.ogg",
+                  "data/realisticwind/recipes/wind_chime.json",
+                  "data/realisticwind/loot_tables/blocks/wind_chime.json",
+                  "com/realisticwind/RealisticWindMod.class",
+                  "com/realisticwind/block/WindChimeBlock.class",
+                  "com/realisticwind/weather/ServerWindManager.class",
+                  "com/realisticwind/client/sound/WindSoundEngine.class",
+                  "com/realisticwind/client/render/WindStreakRenderer.class",
+                  "com/realisticwind/client/gui/WindConfigScreen.class",
+              ]
+              missing = [r for r in required if r not in names]
+              assert not missing, f"Missing from JAR: {missing}"
+              ogg_count = sum(1 for n in names if n.startswith("assets/realisticwind/sounds/") and n.endswith(".ogg"))
+              assert ogg_count == 21, f"Expected 21 OGGs, found {ogg_count}"
+              mods_toml = z.read("META-INF/mods.toml").decode("utf-8")
+              assert '${' not in mods_toml, f"Unexpanded template in mods.toml:\n{mods_toml}"
+              assert 'modId="realisticwind"' in mods_toml
+              assert '1.0.0' in mods_toml
+              assert 'Warmahdi' in mods_toml
+              import glob, xml.etree.ElementTree as ET
+              reports = glob.glob('build/test-results/test/TEST-*.xml')
+              assert reports, "No JUnit test reports found!"
+              total_tests = sum(int(ET.parse(r).getroot().attrib['tests']) for r in reports)
+              total_fail = sum(int(ET.parse(r).getroot().attrib['failures']) + int(ET.parse(r).getroot().attrib['errors']) for r in reports)
+              assert total_tests >= 6 and total_fail == 0, f"Unexpected tests: {total_tests} fail={total_fail}"
+              print(f"JAR verified OK: {len(names)} entries, {ogg_count} OGGs, {total_tests} JUnit tests passed!")
+          PY
+
+      - name: Upload Realistic Wind JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: realisticwind-1.20.1-forge-jar
+          path: realistic-wind/build/libs/realisticwind-1.20.1-*.jar
+          if-no-files-found: error

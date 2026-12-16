@@ -105,5 +105,10 @@
     "sounds": [
       "realisticrain:sizzle_rain"
     ]
+  },
+  "flood_rush": {
+    "sounds": [
+      { "name": "realisticrain:flood_rush_loop", "stream": false }
+    ]
   }
 }

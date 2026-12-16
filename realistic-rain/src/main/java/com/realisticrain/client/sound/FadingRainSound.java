@@ -14,6 +14,7 @@ public class FadingRainSound extends AbstractTickableSoundInstance {
     private float targetVolume = 0.0F;
     private float targetPitch = 1.0F;
     private int silentTicks = 0;
+    private int ageTicks = 0;
 
     public FadingRainSound(SoundEvent sound, SoundSource source) {
         super(sound, source, SoundInstance.createUnseededRandom());
@@ -37,8 +38,13 @@ public class FadingRainSound extends AbstractTickableSoundInstance {
         this.stop();
     }
 
+    public int getAgeTicks() {
+        return this.ageTicks;
+    }
+
     @Override
     public void tick() {
+        this.ageTicks++;
         float lerpRate = this.targetVolume > this.volume ? 0.085F : 0.065F;
         this.volume = Mth.lerp(lerpRate, this.volume, this.targetVolume);
         this.pitch = Mth.lerp(0.06F, this.pitch, this.targetPitch);

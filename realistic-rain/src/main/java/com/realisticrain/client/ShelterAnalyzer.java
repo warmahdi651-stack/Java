@@ -1,5 +1,6 @@
 package com.realisticrain.client;
 
+import com.realisticrain.block.ModBlocks;
 import com.realisticrain.weather.PuddleManager;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -46,6 +47,8 @@ public final class ShelterAnalyzer {
     private static float roofStrength = 0.0F;
     private static float targetFoliageDensity = 0.0F;
     private static float foliageDensity = 0.0F;
+    private static float targetFloodProximity = 0.0F;
+    private static float floodProximity = 0.0F;
     private static RoofMaterial roofMaterial = RoofMaterial.NONE;
     private static boolean directlyUnderSky = true;
     private static boolean nearHeat = false;
@@ -56,6 +59,7 @@ public final class ShelterAnalyzer {
         surfaceProximity = Mth.lerp(0.06F, surfaceProximity, targetSurfaceProximity);
         roofStrength = Mth.lerp(0.08F, roofStrength, targetRoofStrength);
         foliageDensity = Mth.lerp(0.05F, foliageDensity, targetFoliageDensity);
+        floodProximity = Mth.lerp(0.06F, floodProximity, targetFloodProximity);
 
         if (++tickCounter % 5 != 0) {
             return;
@@ -149,23 +153,31 @@ public final class ShelterAnalyzer {
         }
         targetSurfaceProximity = Mth.clamp(targetSurfaceProximity, 0.0F, 1.0F);
 
-        // 3. Check nearby warmth for faster drying & warm steam wisps indoors
+        // 3. Check nearby warmth & floodwater proximity
         boolean warm = false;
-        for (int dx = -3; dx <= 3 && !warm; dx++) {
-            for (int dy = -1; dy <= 2 && !warm; dy++) {
-                for (int dz = -3; dz <= 3; dz++) {
-                    m.set(eyePos.getX() + dx, eyePos.getY() + dy, eyePos.getZ() + dz);
+        int floodHits = 0;
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                m.set(eyePos.getX() + dx, eyePos.getY(), eyePos.getZ() + dz);
+                if (!level.hasChunkAt(m)) continue;
+                for (int dy = -2; dy <= 2; dy++) {
+                    m.setY(eyePos.getY() + dy);
                     BlockState s = level.getBlockState(m);
-                    if (s.is(Blocks.LAVA) || s.is(Blocks.FIRE) || s.is(Blocks.SOUL_FIRE) || s.is(Blocks.MAGMA_BLOCK)
+                    if (s.is(ModBlocks.FLOOD_WATER.get())) {
+                        floodHits++;
+                    }
+                    if (!warm && dy >= -1 && (s.is(Blocks.LAVA) || s.is(Blocks.FIRE) || s.is(Blocks.SOUL_FIRE) || s.is(Blocks.MAGMA_BLOCK)
                         || (s.hasProperty(BlockStateProperties.LIT) && s.getValue(BlockStateProperties.LIT)
-                            && !s.is(Blocks.REDSTONE_ORE) && !s.is(Blocks.DEEPSLATE_REDSTONE_ORE))) {
+                            && !s.is(Blocks.REDSTONE_ORE) && !s.is(Blocks.DEEPSLATE_REDSTONE_ORE)
+                            && !s.is(Blocks.REDSTONE_TORCH) && !s.is(Blocks.REDSTONE_WALL_TORCH)
+                            && !s.is(Blocks.REDSTONE_LAMP)))) {
                         warm = true;
-                        break;
                     }
                 }
             }
         }
         nearHeat = warm;
+        targetFloodProximity = Mth.clamp(floodHits / 10.0F, 0.0F, 1.0F);
     }
 
     private static RoofMaterial classifyRoof(BlockState state) {
@@ -199,6 +211,7 @@ public final class ShelterAnalyzer {
         targetSurfaceProximity = surfaceProximity = 1.0F;
         targetRoofStrength = roofStrength = 0.0F;
         targetFoliageDensity = foliageDensity = 0.0F;
+        targetFloodProximity = floodProximity = 0.0F;
         roofMaterial = RoofMaterial.NONE;
         directlyUnderSky = true;
         nearHeat = false;
@@ -209,6 +222,7 @@ public final class ShelterAnalyzer {
     public static float getSurfaceProximity() { return surfaceProximity; }
     public static float getRoofStrength() { return roofStrength; }
     public static float getFoliageDensity() { return foliageDensity; }
+    public static float getFloodProximity() { return floodProximity; }
     public static RoofMaterial getRoofMaterial() { return roofMaterial; }
     public static boolean isDirectlyUnderSky() { return directlyUnderSky; }
     public static boolean isNearHeat() { return nearHeat; }

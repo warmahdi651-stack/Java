@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fml.ModList;
 
 import java.util.List;
 
@@ -138,6 +139,9 @@ public final class WorldRainEffects {
     public static void applyStormWindPush(ServerLevel level, ServerPlayer player, WeatherSavedData data) {
         if (!RainCommonConfig.ENABLE_WIND_PUSH.get() || !data.getStage().isStormy()) {
             return;
+        }
+        if (RainCommonConfig.COORDINATE_WITH_REALISTIC_WIND.get() && ModList.get().isLoaded("realisticwind")) {
+            return; // Let Realistic Wind handle coordinated physical gusts without double-pushing
         }
         float baseWind = data.getWindBaseSpeed();
         if (baseWind < 0.75F) {

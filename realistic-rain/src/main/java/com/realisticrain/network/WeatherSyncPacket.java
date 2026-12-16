@@ -16,12 +16,15 @@ public class WeatherSyncPacket {
     public final float windSpeed;
     public final float windAngle;
     public final float rainbowStrength;
+    public final float floodIntensity;
+    public final float floodAngle;
     public final float lightningFlash;
     public final double lightningX;
     public final double lightningZ;
 
     public WeatherSyncPacket(int stageOrdinal, float intensity, float wetness,
                              float windSpeed, float windAngle, float rainbowStrength,
+                             float floodIntensity, float floodAngle,
                              float lightningFlash, double lightningX, double lightningZ) {
         this.stageOrdinal = stageOrdinal;
         this.intensity = intensity;
@@ -29,6 +32,8 @@ public class WeatherSyncPacket {
         this.windSpeed = windSpeed;
         this.windAngle = windAngle;
         this.rainbowStrength = rainbowStrength;
+        this.floodIntensity = floodIntensity;
+        this.floodAngle = floodAngle;
         this.lightningFlash = lightningFlash;
         this.lightningX = lightningX;
         this.lightningZ = lightningZ;
@@ -41,6 +46,8 @@ public class WeatherSyncPacket {
         buf.writeFloat(msg.windSpeed);
         buf.writeFloat(msg.windAngle);
         buf.writeFloat(msg.rainbowStrength);
+        buf.writeFloat(msg.floodIntensity);
+        buf.writeFloat(msg.floodAngle);
         buf.writeFloat(msg.lightningFlash);
         buf.writeDouble(msg.lightningX);
         buf.writeDouble(msg.lightningZ);
@@ -49,6 +56,8 @@ public class WeatherSyncPacket {
     public static WeatherSyncPacket decode(FriendlyByteBuf buf) {
         return new WeatherSyncPacket(
             buf.readVarInt(),
+            buf.readFloat(),
+            buf.readFloat(),
             buf.readFloat(),
             buf.readFloat(),
             buf.readFloat(),
@@ -70,6 +79,8 @@ public class WeatherSyncPacket {
                 msg.windSpeed,
                 msg.windAngle,
                 msg.rainbowStrength,
+                msg.floodIntensity,
+                msg.floodAngle,
                 msg.lightningFlash,
                 msg.lightningX,
                 msg.lightningZ

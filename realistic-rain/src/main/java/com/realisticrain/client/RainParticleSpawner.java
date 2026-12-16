@@ -132,6 +132,12 @@ public final class RainParticleSpawner {
                     if (rand.nextFloat() < 0.40F) {
                         level.addParticle(ModParticles.RAIN_SPLASH.get(), px, sy, pz, windX * 0.02, 0.022, windZ * 0.02);
                     }
+                } else if (atTop.is(ModBlocks.FLOOD_WATER.get())) {
+                    double sy = topY + com.realisticrain.block.RainFloodBlock.surfaceHeight(atTop.getValue(com.realisticrain.block.RainFloodBlock.LEVEL)) + 0.015;
+                    level.addParticle(ModParticles.WATER_RIPPLE.get(), px, sy, pz, 0, 0, 0);
+                    if (rand.nextFloat() < 0.45F) {
+                        level.addParticle(ModParticles.RAIN_SPLASH.get(), px, sy, pz, windX * 0.022, 0.024, windZ * 0.022);
+                    }
                 } else if (fluidBelow.is(FluidTags.WATER)) {
                     double sy = (topY - 1) + fluidBelow.getHeight(level, m) + 0.016;
                     level.addParticle(ModParticles.WATER_RIPPLE.get(), px, sy, pz, 0, 0, 0);
@@ -250,6 +256,7 @@ public final class RainParticleSpawner {
                 int ix = Mth.floor(hx), iz = Mth.floor(hz);
                 if (!level.hasChunkAt(m.set(ix, Mth.floor(hy), iz))) continue;
                 if (Mth.floor(hy) < level.getHeight(Heightmap.Types.MOTION_BLOCKING, ix, iz)) continue;
+                if (level.getBiome(m).value().getPrecipitationAt(m) == Biome.Precipitation.NONE) continue;
                 level.addParticle(ModParticles.HAIL.get(), hx, hy, hz,
                     windX * 0.24 + (rand.nextDouble() - 0.5) * 0.04,
                     -0.78 - rand.nextDouble() * 0.28,
@@ -345,6 +352,11 @@ public final class RainParticleSpawner {
                 List<LivingEntity> mobs = level.getEntitiesOfClass(LivingEntity.class, box,
                     e -> e != player && !e.isUnderWater() && !e.isSpectator());
                 for (LivingEntity mob : mobs) {
+                    BlockPos mp = mob.blockPosition();
+                    if (!level.hasChunkAt(mp)) continue;
+                    boolean mobExposed = PuddleManager.isExposedToRain(level, mp.above())
+                        || level.getBrightness(net.minecraft.world.level.LightLayer.SKY, mp.above()) >= 11;
+                    if (!mobExposed) continue;
                     if (rand.nextFloat() < 0.30F * scale) {
                         double mx = mob.getX() + (rand.nextDouble() - 0.5) * mob.getBbWidth();
                         double my = mob.getY() + mob.getBbHeight() * (0.25 + rand.nextDouble() * 0.55);

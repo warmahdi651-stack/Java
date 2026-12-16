@@ -29,6 +29,20 @@ public final class ModBlocks {
             .sound(SoundType.EMPTY))
     );
 
+    public static final RegistryObject<RainFloodBlock> FLOOD_WATER = BLOCKS.register(
+        "flood_water",
+        () -> new RainFloodBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WATER)
+            .replaceable()
+            .noCollission()
+            .noOcclusion()
+            .noLootTable()
+            .randomTicks()
+            .strength(0.0F)
+            .pushReaction(PushReaction.DESTROY)
+            .sound(SoundType.EMPTY))
+    );
+
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
     }

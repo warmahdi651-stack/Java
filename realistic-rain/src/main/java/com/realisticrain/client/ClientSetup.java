@@ -77,6 +77,21 @@ public final class ClientSetup {
             int b = (int) Mth.lerp(skyMix, bb, 218.0F);
             return (r << 16) | (g << 8) | b;
         }, ModBlocks.RAIN_PUDDLE.get());
+
+        // Silty brownish-teal rainwater tint for temporary floodwater (distinct from clear ocean water)
+        event.register((state, level, pos, tintIndex) -> {
+            if (level == null || pos == null) {
+                return 0x6F8784;
+            }
+            int biomeWater = BiomeColors.getAverageWaterColor(level, pos);
+            int br = (biomeWater >> 16) & 0xFF;
+            int bg = (biomeWater >> 8) & 0xFF;
+            int bb = biomeWater & 0xFF;
+            int r = (int) Mth.lerp(0.62F, br, 118.0F);
+            int g = (int) Mth.lerp(0.62F, bg, 134.0F);
+            int b = (int) Mth.lerp(0.62F, bb, 122.0F);
+            return (r << 16) | (g << 8) | b;
+        }, ModBlocks.FLOOD_WATER.get());
     }
 
     private ClientSetup() {}

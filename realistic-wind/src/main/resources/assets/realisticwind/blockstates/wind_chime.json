@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "intensity=0": { "model": "realisticwind:block/wind_chime" },
+    "intensity=1": { "model": "realisticwind:block/wind_chime", "y": 90 },
+    "intensity=2": { "model": "realisticwind:block/wind_chime", "y": 180 },
+    "intensity=3": { "model": "realisticwind:block/wind_chime", "y": 270 }
+  }
+}

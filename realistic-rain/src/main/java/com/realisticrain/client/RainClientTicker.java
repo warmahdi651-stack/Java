@@ -59,13 +59,14 @@ public class RainClientTicker {
         if (!RainClientConfig.ENABLE_THUNDER_SHAKE.get()) {
             return;
         }
-        float shake = ClientWeatherState.getThunderShake();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.isPaused()) return;
+        float pt = (float) event.getPartialTick();
+        float shake = ClientWeatherState.getThunderShake(pt);
         if (shake <= 0.01F) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return;
-        float t = mc.level.getGameTime() + (float) event.getPartialTick();
+        float t = mc.level.getGameTime() + pt;
         float amp = shake * 1.45F * ShelterAnalyzer.getSurfaceProximity();
         event.setPitch(event.getPitch() + Mth.sin(t * 2.9F) * amp);
         event.setRoll(event.getRoll() + Mth.cos(t * 3.7F) * amp * 0.85F);

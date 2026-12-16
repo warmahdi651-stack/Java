@@ -129,10 +129,14 @@ public class ServerWeatherManager {
             data.setWindAngle(Mth.wrapDegrees((float) Math.toDegrees(data.getWindAngle() + drift)) * Mth.DEG_TO_RAD);
         }
 
-        // 5. Puddles, world interactions & gentle storm wind gusts per player
+        // 4b. Rare flash-flood progression & receding
+        FloodManager.tickDimension(level, data);
+
+        // 5. Puddles, floods, world interactions & gentle storm wind gusts per player
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) continue;
             PuddleManager.tickForPlayer(level, player, data);
+            FloodManager.tickForPlayer(level, player, data);
             if ((time + player.getId()) % 4 == 0) {
                 WorldRainEffects.tickForPlayer(level, player, data);
             }
@@ -209,7 +213,7 @@ public class ServerWeatherManager {
         } else {
             // Immediately clear weather & audio on client when entering Nether/End (without creating SavedData there)
             RainNetwork.sendToPlayer(player, new WeatherSyncPacket(
-                RainStage.CLEAR.ordinal(), 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0, 0.0
+                RainStage.CLEAR.ordinal(), 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0, 0.0
             ));
         }
     }
@@ -218,6 +222,7 @@ public class ServerWeatherManager {
     public void onLevelUnload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) {
             PuddleManager.clearCache();
+            FloodManager.clearCache();
         }
     }
 
@@ -269,6 +274,8 @@ public class ServerWeatherManager {
             data.getWindBaseSpeed(),
             data.getWindAngle(),
             computeRainbowStrength(data.getRainbowTimer()),
+            data.getFloodIntensity(),
+            data.getFloodAngle(),
             0.0F, 0.0, 0.0
         ));
     }
@@ -282,6 +289,8 @@ public class ServerWeatherManager {
             data.getWindBaseSpeed(),
             data.getWindAngle(),
             computeRainbowStrength(data.getRainbowTimer()),
+            data.getFloodIntensity(),
+            data.getFloodAngle(),
             lightningFlash, lx, lz
         ));
     }

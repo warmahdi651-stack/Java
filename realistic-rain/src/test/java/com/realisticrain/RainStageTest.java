@@ -77,4 +77,28 @@ class RainStageTest {
         assertEquals(RainStage.HEAVY, RainStage.fromIntensity(0.90F, false));
         assertEquals(RainStage.STORM, RainStage.fromIntensity(0.90F, true));
     }
+
+    @Test
+    void stageIdsAndTranslationKeysAreUnique() {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (RainStage s : RainStage.values()) {
+            assertTrue(ids.add(s.id), "Duplicate stage id: " + s.id);
+            assertEquals(s, RainStage.byId(s.id));
+            assertEquals("realisticrain.stage." + s.id, s.translationKey());
+        }
+    }
+
+    @Test
+    void stageProbabilitiesAndBoundsAreValid() {
+        for (RainStage s : RainStage.values()) {
+            assertTrue(s.targetIntensity >= 0.0F && s.targetIntensity <= 1.0F);
+            assertTrue(s.cloudCover >= 0.0F && s.cloudCover <= 1.0F);
+            assertTrue(s.fogFactor >= 0.0F && s.fogFactor <= 1.0F);
+            assertTrue(s.baseWind >= 0.0F);
+            assertTrue(s.puddleRate >= 0.0F);
+        }
+        assertTrue(RainStage.STORM.vanillaThunder);
+        assertTrue(RainStage.HAIL.vanillaThunder);
+        assertFalse(RainStage.SUNSHOWER.vanillaThunder);
+    }
 }

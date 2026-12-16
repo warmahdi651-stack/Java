@@ -1,0 +1,66 @@
+{
+  "wind_calm": {
+    "sounds": [{ "name": "realisticwind:wind_calm_loop", "stream": false }]
+  },
+  "wind_breeze": {
+    "subtitle": "subtitles.realisticwind.wind_breeze",
+    "sounds": [{ "name": "realisticwind:wind_breeze_loop", "stream": false }]
+  },
+  "wind_strong": {
+    "subtitle": "subtitles.realisticwind.wind_strong",
+    "sounds": [{ "name": "realisticwind:wind_strong_loop", "stream": false }]
+  },
+  "wind_howl": {
+    "subtitle": "subtitles.realisticwind.wind_howl",
+    "sounds": [{ "name": "realisticwind:wind_howl_loop", "stream": false }]
+  },
+  "wind_whistle": {
+    "subtitle": "subtitles.realisticwind.wind_whistle",
+    "sounds": [{ "name": "realisticwind:wind_whistle_loop", "stream": false }]
+  },
+  "wind_muffled": {
+    "sounds": [{ "name": "realisticwind:wind_muffled_loop", "stream": false }]
+  },
+  "wind_alpine": {
+    "sounds": [{ "name": "realisticwind:wind_alpine_loop", "stream": false }]
+  },
+  "wind_leaves": {
+    "sounds": [{ "name": "realisticwind:wind_leaves_loop", "stream": false }]
+  },
+  "wind_pine": {
+    "sounds": [{ "name": "realisticwind:wind_pine_loop", "stream": false }]
+  },
+  "wind_grass": {
+    "sounds": [{ "name": "realisticwind:wind_grass_loop", "stream": false }]
+  },
+  "wind_sand": {
+    "sounds": [{ "name": "realisticwind:wind_sand_loop", "stream": false }]
+  },
+  "wind_snow": {
+    "sounds": [{ "name": "realisticwind:wind_snow_loop", "stream": false }]
+  },
+  "wind_creak": {
+    "subtitle": "subtitles.realisticwind.wind_creak",
+    "sounds": [
+      "realisticwind:wind_creak_1",
+      "realisticwind:wind_creak_2"
+    ]
+  },
+  "wind_gust": {
+    "subtitle": "subtitles.realisticwind.wind_gust",
+    "sounds": [
+      "realisticwind:wind_gust_1",
+      "realisticwind:wind_gust_2"
+    ]
+  },
+  "wind_chime": {
+    "subtitle": "subtitles.realisticwind.wind_chime",
+    "sounds": [
+      "realisticwind:wind_chime_1",
+      "realisticwind:wind_chime_2",
+      "realisticwind:wind_chime_3",
+      "realisticwind:wind_chime_4",
+      "realisticwind:wind_chime_5"
+    ]
+  }
+}

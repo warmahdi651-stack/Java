@@ -31,6 +31,16 @@ public final class RainCommonConfig {
     public static final ForgeConfigSpec.BooleanValue EXTINGUISH_CAMPFIRES_IN_STORM;
     public static final ForgeConfigSpec.BooleanValue EXTINGUISH_TORCHES_IN_STORM;
     public static final ForgeConfigSpec.BooleanValue EXTINGUISH_BURNING_ENTITIES;
+    public static final ForgeConfigSpec.BooleanValue COORDINATE_WITH_REALISTIC_WIND;
+
+    public static final ForgeConfigSpec.BooleanValue ENABLE_FLASH_FLOODS;
+    public static final ForgeConfigSpec.DoubleValue FLOOD_CHANCE_PER_CHECK;
+    public static final ForgeConfigSpec.IntValue FLOOD_DURATION_SECONDS;
+    public static final ForgeConfigSpec.IntValue FLOOD_MAX_DEPTH;
+    public static final ForgeConfigSpec.IntValue FLOOD_MAX_BLOCKS_PER_CHUNK;
+    public static final ForgeConfigSpec.IntValue FLOOD_RADIUS;
+    public static final ForgeConfigSpec.BooleanValue FLOOD_PUSH_ENTITIES;
+    public static final ForgeConfigSpec.BooleanValue FLOOD_ANNOUNCE_WARNING;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -114,6 +124,36 @@ public final class RainCommonConfig {
         EXTINGUISH_BURNING_ENTITIES = b
             .comment("Puddles immediately extinguish entities walking through them, with steam and hiss.")
             .define("extinguishBurningEntities", true);
+        COORDINATE_WITH_REALISTIC_WIND = b
+            .comment("When the Realistic Wind companion mod (by Warmahdi) is installed, soften duplicate wind audio and push so both mods blend seamlessly.")
+            .define("coordinateWithRealisticWind", true);
+        b.pop();
+
+        b.comment("Rare Flash Floods (Safe, Temporary & Self-Draining)").push("floods");
+        ENABLE_FLASH_FLOODS = b
+            .comment("Allow very rare temporary flash floods during prolonged heavy thunderstorms/hailstorms. Only fills exposed outdoor air/puddles and cleanly recedes afterward.")
+            .define("enableFlashFloods", true);
+        FLOOD_CHANCE_PER_CHECK = b
+            .comment("Probability (checked once every 10 seconds during a fully soaked STORM/HAIL) that a flash flood starts. Default 0.004 (~1 per 40 minutes of continuous severe storm).")
+            .defineInRange("floodChancePerCheck", 0.004, 0.0, 0.5);
+        FLOOD_DURATION_SECONDS = b
+            .comment("How long (seconds) an active flash flood persists before receding.")
+            .defineInRange("floodDurationSeconds", 180, 30, 900);
+        FLOOD_MAX_DEPTH = b
+            .comment("Maximum floodwater depth in layers (2..8; 8 = 1 full block).")
+            .defineInRange("floodMaxDepth", 7, 2, 8);
+        FLOOD_MAX_BLOCKS_PER_CHUNK = b
+            .comment("Maximum temporary floodwater blocks allowed per chunk (keeps performance smooth).")
+            .defineInRange("floodMaxBlocksPerChunk", 96, 16, 256);
+        FLOOD_RADIUS = b
+            .comment("Horizontal radius (blocks) around each player where flash floodwater rises and recedes.")
+            .defineInRange("floodRadius", 36, 16, 64);
+        FLOOD_PUSH_ENTITIES = b
+            .comment("Gently push items, mobs, boats, and wading players along the flood current.")
+            .define("floodPushEntities", true);
+        FLOOD_ANNOUNCE_WARNING = b
+            .comment("Show a brief actionbar atmospheric warning when a rare flash flood begins or begins receding.")
+            .define("floodAnnounceWarning", true);
         b.pop();
 
         SPEC = b.build();

@@ -5,6 +5,8 @@ import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.realisticrain.config.RainCommonConfig;
+import com.realisticrain.weather.FloodManager;
 import com.realisticrain.weather.PuddleManager;
 import com.realisticrain.weather.RainStage;
 import com.realisticrain.weather.ServerWeatherManager;
@@ -59,7 +61,17 @@ public final class RainCommand {
                 .requires(src -> src.hasPermission(2))
                 .executes(ctx -> clearPuddles(ctx.getSource(), 40))
                 .then(Commands.argument("radius", IntegerArgumentType.integer(4, 128))
-                    .executes(ctx -> clearPuddles(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius")))));
+                    .executes(ctx -> clearPuddles(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius")))))
+            .then(Commands.literal("flood")
+                .requires(src -> src.hasPermission(2))
+                .then(Commands.literal("start")
+                    .executes(ctx -> startFlood(ctx.getSource())))
+                .then(Commands.literal("stop")
+                    .executes(ctx -> stopFlood(ctx.getSource())))
+                .then(Commands.literal("clear")
+                    .executes(ctx -> clearFlood(ctx.getSource(), 48))
+                    .then(Commands.argument("radius", IntegerArgumentType.integer(4, 128))
+                        .executes(ctx -> clearFlood(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius"))))));
 
         var node = dispatcher.register(root);
         dispatcher.register(Commands.literal("rrain").redirect(node));
@@ -80,6 +92,7 @@ public final class RainCommand {
         BlockPos pos = BlockPos.containing(src.getPosition());
         int nearby = PuddleManager.countPuddlesNear(level, pos, 24);
         int deg = Math.round(((float) Math.toDegrees(data.getWindAngle()) % 360.0F + 360.0F) % 360.0F);
+        int floodPct = Math.round(data.getFloodIntensity() * 100.0F);
         int rainbowPct = Math.round(ServerWeatherManager.computeRainbowStrength(data.getRainbowTimer()) * 100.0F);
         src.sendSuccess(() -> Component.translatable(
             "realisticrain.command.status",
@@ -88,6 +101,7 @@ public final class RainCommand {
             Math.round(data.getWetness() * 100.0F),
             String.format(Locale.ROOT, "%.2f", data.getWindBaseSpeed()),
             deg,
+            floodPct,
             rainbowPct,
             nearby
         ), false);
@@ -192,6 +206,38 @@ public final class RainCommand {
     private static int clearPuddles(CommandSourceStack src, int radius) {
         int removed = PuddleManager.clearPuddles(src.getLevel(), BlockPos.containing(src.getPosition()), radius);
         src.sendSuccess(() -> Component.translatable("realisticrain.command.clearpuddles", removed, radius), true);
+        return removed;
+    }
+
+    private static int startFlood(CommandSourceStack src) {
+        if (!checkSky(src)) return 0;
+        ServerLevel level = src.getLevel();
+        ServerWeatherManager.forceStage(level, RainStage.STORM);
+        WeatherSavedData data = WeatherSavedData.get(level);
+        data.setWetness(1.0F);
+        FloodManager.startFlood(level, data, RainCommonConfig.FLOOD_DURATION_SECONDS.get() * 20);
+        ServerWeatherManager.syncToDimension(level, data, 0.0F, 0.0, 0.0);
+        src.sendSuccess(() -> Component.translatable("realisticrain.command.flood_started"), true);
+        return 1;
+    }
+
+    private static int stopFlood(CommandSourceStack src) {
+        if (!checkSky(src)) return 0;
+        ServerLevel level = src.getLevel();
+        WeatherSavedData data = WeatherSavedData.get(level);
+        FloodManager.stopFlood(data);
+        ServerWeatherManager.syncToDimension(level, data, 0.0F, 0.0, 0.0);
+        src.sendSuccess(() -> Component.translatable("realisticrain.command.flood_stopped"), true);
+        return 1;
+    }
+
+    private static int clearFlood(CommandSourceStack src, int radius) {
+        ServerLevel level = src.getLevel();
+        int removed = FloodManager.clearFlood(level, BlockPos.containing(src.getPosition()), radius);
+        if (ServerWeatherManager.supportsSkyWeather(level)) {
+            FloodManager.stopFlood(WeatherSavedData.get(level));
+        }
+        src.sendSuccess(() -> Component.translatable("realisticrain.command.flood_cleared", removed, radius), true);
         return removed;
     }
 

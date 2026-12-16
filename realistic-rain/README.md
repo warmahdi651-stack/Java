@@ -1,8 +1,9 @@
-# Realistic Rain v1.1.0 — Minecraft Forge 1.20.1
+# Realistic Rain v1.2.0 — Minecraft Forge 1.20.1
+**سازنده / Author:** `Warmahdi`
 
-یک مود کامل، پرجزئیات و واقع‌گرایانه برای آب‌وهوای بارانی در **Minecraft 1.20.1 (Forge 47.2+)** که بدون نیاز به شیدرپک (و با تنظیمات کامل گرافیکی و صوتی) تجربه‌ای طبیعی، زنده و سینمایی از باران، آسمان طوفانی، گودال‌های آب، تگرگ، رعد و برق، کرم شب‌تاب و فضای بعد از باران می‌سازد.
+یک مود کامل، پرجزئیات و واقع‌گرایانه برای آب‌وهوای بارانی در **Minecraft 1.20.1 (Forge 47.2+)** که بدون نیاز به شیدرپک (و با تنظیمات کامل گرافیکی و صوتی) تجربه‌ای طبیعی، زنده و سینمایی از باران، آسمان طوفانی، گودال‌های آب، **سیل ناگهانی کمیاب**، تگرگ، رعد و برق، کرم شب‌تاب و فضای بعد از باران می‌سازد.
 
-A comprehensive, realistic rainy weather mod for **Minecraft 1.20.1 (Forge 47.2+)** — delivering layered wind-slanted rain, rolling parallax storm clouds, horizon rain shafts, intra-cloud sheet lightning, connected physical puddles, seamless wet-surface reflections, acoustic roof-material audio, bouncing hail, post-rain fireflies, camera lens droplets, double rainbows, and rare full-moon moonbows out of the box (no shaderpack required).
+A comprehensive, realistic rainy weather mod for **Minecraft 1.20.1 (Forge 47.2+)** by **Warmahdi** — delivering layered wind-slanted rain, rolling parallax storm clouds, horizon rain shafts, intra-cloud sheet lightning, connected physical puddles, **rare self-draining flash floods**, seamless wet-surface reflections, acoustic roof-material audio, bouncing hail, post-rain fireflies, camera lens droplets, double rainbows, and rare full-moon moonbows out of the box (no shaderpack required).
 
 ---
 
@@ -25,6 +26,7 @@ A comprehensive, realistic rainy weather mod for **Minecraft 1.20.1 (Forge 47.2+
   - سرریز امن به یک بلوک پایین‌تر با کنترل سقف گودال هر چانک، و تبخیر تدریجی پس از قطع باران.
   - با گذاشتن هر بلوکی فوراً جایگزین می‌شوند (`replaceable`).
 - **تعامل با بازیکن و موجودات:** صدای قدم خیس، موج دایره‌ای و پاشش آب هنگام راه رفتن، دویدن، پریدن و فرود آمدن (با حذف تکرار صوتی روی مرز دو گودال)؛ خاموش شدن آتش موجودات در حال سوختن؛ هیدراته ماندن آکسولاتل؛ و پر کردن **بطری شیشه‌ای خالی** از گودال‌های عمیق (سطح ۳ و ۴).
+- **سیل ناگهانی کمیاب (`flood_water` — نسخه 1.2):** در طوفان‌های بسیار شدید و خیس (`STORM`/`HAIL` با رطوبت ≥ ۹۰٪) با احتمال پیش‌فرض بسیار کم (`0.4%` در هر ۱۰ ثانیه، قابل تنظیم) یک سیلاب موقت و گل‌آلود ۸-سطحی در مناطق کم‌ارتفاع روباز جاری می‌شود. این آب هرگز مشعل، ردستون، محصولات یا سازه‌ها را خراب نمی‌کند، سرعت راه‌رفتن را کم می‌کند، آیتم‌ها/ماب‌ها/قایق‌ها/بازیکنان را به آرامی با جریان می‌برد، صدای اختصاصی خروش سیل (`flood_rush`) دارد و پس از آرام شدن طوفان به‌طور کامل به گودال تبدیل شده و خشک می‌شود.
 
 ### ۳. ذرات و جزئیات ریز / Particles & Details
 - **پاشش تاجی** دقیقاً روی ارتفاع سطح واقعی بلوک‌ها و **موج‌های دایره‌ای افقی** روی آب، دیگ آب و گودال‌ها (و جزجز و دود روی لاوا، ماگما و کمپ‌فایرهای روشن).
@@ -36,7 +38,8 @@ A comprehensive, realistic rainy weather mod for **Minecraft 1.20.1 (Forge 47.2+
 - **نفس سرد در هوای خنک** و **چکه کردن بازیکن و ماب‌های خیس** (همراه با بخار ملایم کنار آتش هنگام خشک شدن در داخل خانه).
 
 ### ۴. سیستم صوتی آکوستیک و هوشمند / Acoustic Rain Audio
-- **۲۴ فایل صوتی `.ogg` اختصاصی** با میکس و کراس‌فید نرم: نم‌نم، باران معمولی، رگبار شدید، باد طوفانی، خش‌خش برگ درختان در باد (`leaf_rustle`)، و صدای گرم و خفه باران در فضای بسته.
+- **۲۵ فایل صوتی `.ogg` اختصاصی** با میکس و کراس‌فید نرم: نم‌نم، باران معمولی، رگبار شدید، باد طوفانی، خروش سیلاب (`flood_rush`)، خش‌خش برگ درختان در باد (`leaf_rustle`)، و صدای گرم و خفه باران در فضای بسته.
+- **هماهنگی خودکار با مود همراه `Realistic Wind`:** هنگام نصب هر دو مود کنار هم، صداها و فشار باد تکراری به‌طور خودکار تعدیل می‌شوند.
 - **تشخیص ۶ جنس سقف بالای سر:** صدای باران روی سقف **چوبی، فلزی (آهن/مس)، شیشه‌ای، برگ درختان، پشمی/چادری (`wool`) و سنگی** متفاوت است (سقف شیشه‌ای اکنون کاملاً دقیق تشخیص داده می‌شود!).
 - **سکوت کامل در غارهای عمیق و ندر/اند،** رعد و برق دوردست کاملاً شنیدنی (بدون قطع شدن فراتر از ۱۶ بلوک)، صدای ترق تیز صاعقه نزدیک (`thunder_crack`) و صدای تق‌تق تگرگ (`hail_tap`).
 
@@ -49,7 +52,7 @@ A comprehensive, realistic rainy weather mod for **Minecraft 1.20.1 (Forge 47.2+
 
 ## نصب / Installation
 1. **Minecraft 1.20.1** با **Forge 47.2.0** یا جدیدتر نصب کنید.
-2. فایل `.jar` ساخته‌شده (`realisticrain-1.20.1-1.1.0.jar`) را داخل پوشه `mods` قرار دهید.
+2. فایل `.jar` ساخته‌شده (`realisticrain-1.20.1-1.2.0.jar`) را داخل پوشه `mods` قرار دهید.
 3. برای تنظیمات سریع داخل بازی به مسیر **Mods → Realistic Rain → Config** بروید (تنظیمات کامل‌تر در `config/realisticrain-client.toml` و `config/realisticrain-common.toml` قرار دارند).
 
 ---
@@ -65,6 +68,9 @@ A comprehensive, realistic rainy weather mod for **Minecraft 1.20.1 (Forge 47.2+
 | `/rrain lightning` | احضار یک صاعقه نمایشی ایمن (بدون آتش زدن سازه‌ها) در مقابل شما |
 | `/rrain wetness <0.0..1.0>` | تنظیم میزان خیسی سطوح (نیازمند OP) |
 | `/rrain wind <speed> [angleDegrees]` | تنظیم سرعت و جهت باد (نیازمند OP) |
+| `/rrain flood start` | شروع فوری یک سیل ناگهانی برای تست (نیازمند OP) |
+| `/rrain flood stop` | شروع فروکش کردن تدریجی سیلاب (نیازمند OP) |
+| `/rrain flood clear [radius]` | پاک کردن فوری تمام آب سیلاب در شعاع مشخص (نیازمند OP) |
 | `/rrain clearpuddles [radius]` | پاک کردن گودال‌های اطراف (نیازمند OP) |
 
 ---
@@ -75,4 +81,4 @@ A comprehensive, realistic rainy weather mod for **Minecraft 1.20.1 (Forge 47.2+
 cd realistic-rain
 gradle build
 ```
-فایل `.jar` نهایی و reobfuscate شده در `realistic-rain/build/libs/realisticrain-1.20.1-1.1.0.jar` ساخته می‌شود. ورک‌فلو گیت‌هاب اکشنز (`.github/workflows/build-realistic-rain.yml`) به‌صورت خودکار مود را بیلد، تست و به‌عنوان Artifact (`realisticrain-1.20.1-forge-jar`) آپلود می‌کند.
+فایل `.jar` نهایی و reobfuscate شده در `realistic-rain/build/libs/realisticrain-1.20.1-1.2.0.jar` ساخته می‌شود. ورک‌فلو گیت‌هاب اکشنز (`.github/workflows/build-realistic-rain.yml`) به‌صورت خودکار مود را بیلد، تست و به‌عنوان Artifact (`realisticrain-1.20.1-forge-jar`) آپلود می‌کند.

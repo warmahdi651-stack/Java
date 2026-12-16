@@ -32,6 +32,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> THUNDER_DISTANT = reg("thunder_distant");
     public static final RegistryObject<SoundEvent> THUNDER_CRACK = reg("thunder_crack");
     public static final RegistryObject<SoundEvent> SIZZLE_RAIN = reg("sizzle_rain");
+    public static final RegistryObject<SoundEvent> FLOOD_RUSH = reg("flood_rush");
 
     private static RegistryObject<SoundEvent> reg(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(RealisticRainMod.id(name)));

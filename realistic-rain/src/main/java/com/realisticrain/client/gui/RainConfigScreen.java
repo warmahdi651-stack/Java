@@ -10,8 +10,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
- * Clean two-tab in-game settings screen accessible from Forge's Mods -> Config button.
- * Uses generous 184px columns so both English and Persian labels fit comfortably without clipping.
+ * Clean responsive two-tab in-game settings screen accessible from Forge's Mods -> Config button.
+ * Adapts smoothly to both wide desktop monitors and compact mobile/high-GUI-scale screens.
  */
 public class RainConfigScreen extends Screen {
     private static final float[] VOLUME_STEPS = {0.0F, 0.25F, 0.5F, 0.75F, 1.0F, 1.25F, 1.5F, 2.0F};
@@ -26,13 +26,14 @@ public class RainConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        int colW = 184;
-        int gap = 10;
+        int gap = 8;
+        int colW = Math.max(128, Math.min(184, (this.width - gap - 16) / 2));
         int leftX = this.width / 2 - colW - gap / 2;
         int rightX = this.width / 2 + gap / 2;
+        boolean compact = this.height < 245;
+        boolean canEditWorld = this.minecraft == null || this.minecraft.level == null || this.minecraft.isLocalServer();
 
-        // Tab switcher buttons
-        int tabY = 30;
+        int tabY = compact ? 28 : 34;
         Button tabGraphics = Button.builder(Component.translatable("realisticrain.config.tab_graphics"), b -> {
             if (this.activeTab != 0) {
                 this.activeTab = 0;
@@ -51,11 +52,10 @@ public class RainConfigScreen extends Screen {
         tabWorld.active = this.activeTab != 1;
         this.addRenderableWidget(tabWorld);
 
-        int y = 60;
-        int row = 24;
+        int y = tabY + (compact ? 25 : 28);
+        int row = compact ? 22 : 24;
 
         if (this.activeTab == 0) {
-            // Quality Preset cycle
             this.addRenderableWidget(Button.builder(qualityLabel(), b -> {
                 RainClientConfig.QualityPreset[] vals = RainClientConfig.QualityPreset.values();
                 int next = (RainClientConfig.QUALITY_PRESET.get().ordinal() + 1) % vals.length;
@@ -64,18 +64,17 @@ public class RainConfigScreen extends Screen {
                 b.setMessage(qualityLabel());
             }).bounds(leftX, y, colW, 20).build());
 
-            addToggle(rightX, y, colW, "realisticrain.config.replace_rain", RainClientConfig.REPLACE_VANILLA_RAIN);
+            addToggle(rightX, y, colW, "realisticrain.config.replace_rain", RainClientConfig.REPLACE_VANILLA_RAIN, true);
             y += row;
 
-            addToggle(leftX, y, colW, "realisticrain.config.storm_clouds", RainClientConfig.ENABLE_STORM_CLOUDS);
-            addToggle(rightX, y, colW, "realisticrain.config.wetness_sheen", RainClientConfig.ENABLE_WETNESS_SHEEN);
+            addToggle(leftX, y, colW, "realisticrain.config.storm_clouds", RainClientConfig.ENABLE_STORM_CLOUDS, true);
+            addToggle(rightX, y, colW, "realisticrain.config.wetness_sheen", RainClientConfig.ENABLE_WETNESS_SHEEN, true);
             y += row;
 
-            addToggle(leftX, y, colW, "realisticrain.config.rain_fog", RainClientConfig.ENABLE_RAIN_FOG);
-            addToggle(rightX, y, colW, "realisticrain.config.rainbow", RainClientConfig.ENABLE_RAINBOW);
+            addToggle(leftX, y, colW, "realisticrain.config.rain_fog", RainClientConfig.ENABLE_RAIN_FOG, true);
+            addToggle(rightX, y, colW, "realisticrain.config.rainbow", RainClientConfig.ENABLE_RAINBOW, true);
             y += row;
 
-            // Combined Lightning & Sheet Flash toggle for simplicity
             this.addRenderableWidget(Button.builder(lightningLabel(), b -> {
                 boolean next = !RainClientConfig.ENABLE_LIGHTNING_FLASH.get();
                 RainClientConfig.ENABLE_LIGHTNING_FLASH.set(next);
@@ -83,21 +82,21 @@ public class RainConfigScreen extends Screen {
                 b.setMessage(lightningLabel());
             }).bounds(leftX, y, colW, 20).build());
 
-            addToggle(rightX, y, colW, "realisticrain.config.screen_droplets", RainClientConfig.ENABLE_SCREEN_DROPLETS);
+            addToggle(rightX, y, colW, "realisticrain.config.screen_droplets", RainClientConfig.ENABLE_SCREEN_DROPLETS, true);
         } else {
-            addToggle(leftX, y, colW, "realisticrain.config.particles", RainClientConfig.ENABLE_CUSTOM_PARTICLES);
-            addToggle(rightX, y, colW, "realisticrain.config.eave_streams", RainClientConfig.ENABLE_EAVE_STREAMS);
+            addToggle(leftX, y, colW, "realisticrain.config.particles", RainClientConfig.ENABLE_CUSTOM_PARTICLES, true);
+            addToggle(rightX, y, colW, "realisticrain.config.eave_streams", RainClientConfig.ENABLE_EAVE_STREAMS, true);
             y += row;
 
-            addToggle(leftX, y, colW, "realisticrain.config.wind_leaves", RainClientConfig.ENABLE_WIND_LEAVES);
-            addToggle(rightX, y, colW, "realisticrain.config.hail", RainClientConfig.ENABLE_HAIL);
+            addToggle(leftX, y, colW, "realisticrain.config.wind_leaves", RainClientConfig.ENABLE_WIND_LEAVES, true);
+            addToggle(rightX, y, colW, "realisticrain.config.hail", RainClientConfig.ENABLE_HAIL, true);
             y += row;
 
-            addToggle(leftX, y, colW, "realisticrain.config.fireflies", RainClientConfig.ENABLE_FIREFLIES);
-            addToggle(rightX, y, colW, "realisticrain.config.custom_audio", RainClientConfig.ENABLE_CUSTOM_AUDIO);
+            addToggle(leftX, y, colW, "realisticrain.config.fireflies", RainClientConfig.ENABLE_FIREFLIES, true);
+            addToggle(rightX, y, colW, "realisticrain.config.custom_audio", RainClientConfig.ENABLE_CUSTOM_AUDIO, true);
             y += row;
 
-            addToggle(leftX, y, colW, "realisticrain.config.roof_audio", RainClientConfig.ENABLE_ROOF_AUDIO);
+            addToggle(leftX, y, colW, "realisticrain.config.roof_audio", RainClientConfig.ENABLE_ROOF_AUDIO, true);
             this.addRenderableWidget(Button.builder(volumeLabel(), b -> {
                 float cur = RainClientConfig.AUDIO_VOLUME_MULTIPLIER.get().floatValue();
                 int idx = 0;
@@ -110,25 +109,32 @@ public class RainConfigScreen extends Screen {
             }).bounds(rightX, y, colW, 20).build());
             y += row;
 
-            addToggle(leftX, y, colW, "realisticrain.config.puddles", RainCommonConfig.ENABLE_PUDDLES);
-            addToggle(rightX, y, colW, "realisticrain.config.wind_push", RainCommonConfig.ENABLE_WIND_PUSH);
+            addToggle(leftX, y, colW, "realisticrain.config.puddles", RainCommonConfig.ENABLE_PUDDLES, canEditWorld);
+            addToggle(rightX, y, colW, "realisticrain.config.floods", RainCommonConfig.ENABLE_FLASH_FLOODS, canEditWorld);
+            y += row;
+
+            addToggle(this.width / 2 - colW / 2, y, colW, "realisticrain.config.wind_push", RainCommonConfig.ENABLE_WIND_PUSH, canEditWorld);
         }
 
-        // Done & Save button
-        int doneY = Math.min(this.height - 28, Math.max(y + 34, 188));
+        int doneW = Math.min(200, this.width - 24);
+        int doneY = Math.min(this.height - 25, Math.max(y + (compact ? 25 : 28), 186));
         this.addRenderableWidget(Button.builder(Component.translatable("realisticrain.config.done"), b -> {
             RainClientConfig.SPEC.save();
-            RainCommonConfig.SPEC.save();
+            if (canEditWorld) {
+                RainCommonConfig.SPEC.save();
+            }
             this.onClose();
-        }).bounds(this.width / 2 - 100, doneY, 200, 20).build());
+        }).bounds(this.width / 2 - doneW / 2, doneY, doneW, 20).build());
     }
 
-    private void addToggle(int x, int y, int w, String key, ForgeConfigSpec.BooleanValue opt) {
-        this.addRenderableWidget(Button.builder(boolLabel(key, opt.get()), b -> {
+    private void addToggle(int x, int y, int w, String key, ForgeConfigSpec.BooleanValue opt, boolean enabled) {
+        Button btn = Button.builder(boolLabel(key, opt.get()), b -> {
             boolean next = !opt.get();
             opt.set(next);
             b.setMessage(boolLabel(key, next));
-        }).bounds(x, y, w, 20).build());
+        }).bounds(x, y, w, 20).build();
+        btn.active = enabled;
+        this.addRenderableWidget(btn);
     }
 
     private static Component boolLabel(String key, boolean value) {
@@ -153,7 +159,8 @@ public class RainConfigScreen extends Screen {
     @Override
     public void render(GuiGraphics gg, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(gg);
-        gg.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
+        gg.drawCenteredString(this.font, this.title, this.width / 2, 8, 0xFFFFFF);
+        gg.drawCenteredString(this.font, Component.translatable("realisticrain.config.author"), this.width / 2, 19, 0x9AD1F5);
         super.render(gg, mouseX, mouseY, partialTick);
     }
 

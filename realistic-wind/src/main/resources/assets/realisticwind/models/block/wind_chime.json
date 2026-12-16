@@ -1,0 +1,108 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "realisticwind:block/wind_chime",
+    "chime": "realisticwind:block/wind_chime"
+  },
+  "elements": [
+    {
+      "name": "hang_cord",
+      "from": [7.5, 13.5, 7.5],
+      "to": [8.5, 16.0, 8.5],
+      "faces": {
+        "north": {"uv": [6, 12, 10, 16], "texture": "#chime"},
+        "south": {"uv": [6, 12, 10, 16], "texture": "#chime"},
+        "east":  {"uv": [6, 12, 10, 16], "texture": "#chime"},
+        "west":  {"uv": [6, 12, 10, 16], "texture": "#chime"}
+      }
+    },
+    {
+      "name": "wood_cap",
+      "from": [4.5, 12.2, 4.5],
+      "to": [11.5, 13.7, 11.5],
+      "faces": {
+        "up":    {"uv": [2, 0, 14, 5], "texture": "#chime"},
+        "down":  {"uv": [2, 0, 14, 5], "texture": "#chime"},
+        "north": {"uv": [1, 1, 15, 4], "texture": "#chime"},
+        "south": {"uv": [1, 1, 15, 4], "texture": "#chime"},
+        "east":  {"uv": [1, 1, 15, 4], "texture": "#chime"},
+        "west":  {"uv": [1, 1, 15, 4], "texture": "#chime"}
+      }
+    },
+    {
+      "name": "tube_left",
+      "from": [5.2, 4.2, 7.3],
+      "to": [6.6, 12.2, 8.7],
+      "faces": {
+        "north": {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "south": {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "east":  {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "west":  {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "down":  {"uv": [5, 7, 11, 10], "texture": "#chime"}
+      }
+    },
+    {
+      "name": "tube_right",
+      "from": [9.4, 5.8, 7.3],
+      "to": [10.8, 12.2, 8.7],
+      "faces": {
+        "north": {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "south": {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "east":  {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "west":  {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "down":  {"uv": [5, 7, 11, 10], "texture": "#chime"}
+      }
+    },
+    {
+      "name": "tube_front",
+      "from": [7.3, 3.0, 5.2],
+      "to": [8.7, 12.2, 6.6],
+      "faces": {
+        "north": {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "south": {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "east":  {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "west":  {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "down":  {"uv": [5, 7, 11, 10], "texture": "#chime"}
+      }
+    },
+    {
+      "name": "tube_back",
+      "from": [7.3, 5.0, 9.4],
+      "to": [8.7, 12.2, 10.8],
+      "faces": {
+        "north": {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "south": {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "east":  {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "west":  {"uv": [3, 5, 13, 12], "texture": "#chime"},
+        "down":  {"uv": [5, 7, 11, 10], "texture": "#chime"}
+      }
+    },
+    {
+      "name": "center_clapper",
+      "from": [7.0, 6.2, 7.0],
+      "to": [9.0, 7.4, 9.0],
+      "faces": {
+        "up":    {"uv": [2, 1, 14, 4], "texture": "#chime"},
+        "down":  {"uv": [2, 1, 14, 4], "texture": "#chime"},
+        "north": {"uv": [2, 1, 14, 4], "texture": "#chime"},
+        "south": {"uv": [2, 1, 14, 4], "texture": "#chime"},
+        "east":  {"uv": [2, 1, 14, 4], "texture": "#chime"},
+        "west":  {"uv": [2, 1, 14, 4], "texture": "#chime"}
+      }
+    },
+    {
+      "name": "wind_sail",
+      "from": [6.8, 1.0, 7.6],
+      "to": [9.2, 4.0, 8.4],
+      "faces": {
+        "up":    {"uv": [2, 12, 14, 16], "texture": "#chime"},
+        "down":  {"uv": [2, 12, 14, 16], "texture": "#chime"},
+        "north": {"uv": [2, 12, 14, 16], "texture": "#chime"},
+        "south": {"uv": [2, 12, 14, 16], "texture": "#chime"},
+        "east":  {"uv": [2, 12, 14, 16], "texture": "#chime"},
+        "west":  {"uv": [2, 12, 14, 16], "texture": "#chime"}
+      }
+    }
+  ]
+}

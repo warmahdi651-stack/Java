@@ -1,5 +1,6 @@
 {
   "block.realisticrain.rain_puddle": "گودال آب باران",
+  "block.realisticrain.flood_water": "آب سیلاب",
   "subtitles.realisticrain.puddle_step": "صدای قدم در گودال آب",
   "subtitles.realisticrain.puddle_splash": "پاشیدن آب گودال",
   "subtitles.realisticrain.water_drip": "چکیدن قطره باران",
@@ -17,7 +18,12 @@
   "realisticrain.stage.storm": "طوفان و رگبار",
   "realisticrain.stage.hail": "طوفان تگرگ",
 
-  "realisticrain.command.status": "[Realistic Rain] وضعیت: %s | شدت: %s%% | رطوبت: %s%% | باد: %s (%s°) | رنگین‌کمان: %s%% | گودال‌ها: %s",
+  "realisticrain.command.status": "[Realistic Rain] وضعیت: %s | شدت: %s%% | رطوبت: %s%% | باد: %s (%s°) | سیل: %s%% | رنگین‌کمان: %s%% | گودال‌ها: %s",
+  "realisticrain.command.flood_started": "[Realistic Rain] سیل ناگهانی فعال شد! زمین‌های کم‌ارتفاع روباز پر از آب شده و پس از طوفان به‌طور امن فروکش می‌کنند.",
+  "realisticrain.command.flood_stopped": "[Realistic Rain] سیلاب در حال فروکش کردن است.",
+  "realisticrain.command.flood_cleared": "[Realistic Rain] تعداد %s بلوک آب سیلاب در شعاع %s پاک شد.",
+  "realisticrain.flood.warning": "هشدار: بارندگی شدید باعث جاری شدن سیل ناگهانی در مناطق کم‌ارتفاع شده است!",
+  "realisticrain.flood.receding": "طوفان آرام‌تر شد — آب سیلاب در حال فروکش کردن است.",
   "realisticrain.command.set": "[Realistic Rain] وضعیت هوا روی «%s» تنظیم شد.",
   "realisticrain.command.wetness": "[Realistic Rain] میزان خیسی سطوح روی %s%% تنظیم شد.",
   "realisticrain.command.wind": "[Realistic Rain] سرعت باد روی %s و زاویه %s° تنظیم شد.",
@@ -29,7 +35,9 @@
   "realisticrain.command.invalid_stage": "[Realistic Rain] وضعیت نامعتبر: %s. مقادیر مجاز: clear, drizzle, sunshower, light, moderate, heavy, storm, hail.",
   "realisticrain.command.no_sky": "[Realistic Rain] این بُعد آب‌وهوای آسمانی ندارد.",
 
-  "realisticrain.config.title": "تنظیمات باران واقع‌گرایانه v1.1",
+  "realisticrain.config.title": "تنظیمات باران واقع‌گرایانه v1.2",
+  "realisticrain.config.author": "ساخته شده توسط Warmahdi",
+  "realisticrain.config.floods": "سیل ناگهانی کمیاب: %s",
   "realisticrain.config.tab_graphics": "گرافیک و آسمان",
   "realisticrain.config.tab_world": "افکت، صدا و دنیا",
   "realisticrain.config.quality": "کیفیت گرافیکی: %s",
