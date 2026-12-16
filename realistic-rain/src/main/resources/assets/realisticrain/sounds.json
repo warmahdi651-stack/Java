@@ -49,6 +49,30 @@
       { "name": "realisticrain:rain_roof_stone", "stream": false }
     ]
   },
+  "rain_roof_wool": {
+    "sounds": [
+      { "name": "realisticrain:rain_roof_wool", "stream": false }
+    ]
+  },
+  "leaf_rustle": {
+    "sounds": [
+      { "name": "realisticrain:leaf_rustle_loop", "stream": false }
+    ]
+  },
+  "hail_tap": {
+    "subtitle": "subtitles.realisticrain.hail_tap",
+    "sounds": [
+      "realisticrain:hail_tap_1",
+      "realisticrain:hail_tap_2",
+      "realisticrain:hail_tap_3"
+    ]
+  },
+  "thunder_crack": {
+    "subtitle": "subtitles.realisticrain.thunder_crack",
+    "sounds": [
+      { "name": "realisticrain:thunder_crack", "stream": false }
+    ]
+  },
   "puddle_step": {
     "subtitle": "subtitles.realisticrain.puddle_step",
     "sounds": [

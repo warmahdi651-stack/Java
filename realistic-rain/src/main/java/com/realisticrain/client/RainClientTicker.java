@@ -1,19 +1,24 @@
 package com.realisticrain.client;
 
+import com.realisticrain.block.RainPuddleBlock;
 import com.realisticrain.client.render.ScreenDropletsRenderer;
 import com.realisticrain.client.render.WetnessRenderer;
 import com.realisticrain.client.sound.RainSoundEngine;
 import com.realisticrain.config.RainClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class RainClientTicker {
+    private static ResourceKey<Level> lastDimension = null;
+
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
@@ -26,8 +31,20 @@ public class RainClientTicker {
             return;
         }
         if (mc.isPaused()) {
-            RainSoundEngine.tick(mc, level, player);
             return;
+        }
+
+        ResourceKey<Level> dim = level.dimension();
+        if (lastDimension != dim) {
+            lastDimension = dim;
+            RainSoundEngine.stopAll();
+            WetnessRenderer.clearCache();
+            ScreenDropletsRenderer.clear();
+            RainPuddleBlock.clearClientSplashCache();
+            if (!level.dimensionType().hasSkyLight() || level.dimensionType().hasCeiling()) {
+                ClientWeatherState.reset();
+                ShelterAnalyzer.reset();
+            }
         }
 
         ShelterAnalyzer.tick(level, player);
@@ -49,23 +66,26 @@ public class RainClientTicker {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         float t = mc.level.getGameTime() + (float) event.getPartialTick();
-        float amp = shake * 1.4F;
+        float amp = shake * 1.45F * ShelterAnalyzer.getSurfaceProximity();
         event.setPitch(event.getPitch() + Mth.sin(t * 2.9F) * amp);
         event.setRoll(event.getRoll() + Mth.cos(t * 3.7F) * amp * 0.85F);
     }
 
     @SubscribeEvent
     public void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        lastDimension = null;
         RainSoundEngine.stopAll();
         ClientWeatherState.reset();
         ShelterAnalyzer.reset();
         ScreenDropletsRenderer.clear();
         WetnessRenderer.clearCache();
+        RainPuddleBlock.clearClientSplashCache();
     }
 
     @SubscribeEvent
     public void onRespawn(ClientPlayerNetworkEvent.Clone event) {
         WetnessRenderer.clearCache();
         ScreenDropletsRenderer.clear();
+        RainPuddleBlock.clearClientSplashCache();
     }
 }

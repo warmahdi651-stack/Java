@@ -6,7 +6,10 @@ public final class RainCommonConfig {
     public static final ForgeConfigSpec SPEC;
 
     public static final ForgeConfigSpec.BooleanValue ENABLE_DYNAMIC_INTENSITY;
+    public static final ForgeConfigSpec.BooleanValue ALLOW_NATURAL_SUNSHOWER;
+    public static final ForgeConfigSpec.BooleanValue ALLOW_NATURAL_HAIL;
     public static final ForgeConfigSpec.DoubleValue WIND_STRENGTH_MULTIPLIER;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_WIND_PUSH;
     public static final ForgeConfigSpec.IntValue DRYING_DURATION_SECONDS;
 
     public static final ForgeConfigSpec.BooleanValue ENABLE_PUDDLES;
@@ -23,6 +26,8 @@ public final class RainCommonConfig {
     public static final ForgeConfigSpec.BooleanValue FASTER_CAULDRON_FILL;
     public static final ForgeConfigSpec.BooleanValue BOOST_CROP_GROWTH;
     public static final ForgeConfigSpec.BooleanValue SOFTEN_DIRT_TO_MUD;
+    public static final ForgeConfigSpec.BooleanValue ACCELERATE_COPPER_OXIDATION;
+    public static final ForgeConfigSpec.BooleanValue SOAK_EXPOSED_SPONGES;
     public static final ForgeConfigSpec.BooleanValue EXTINGUISH_CAMPFIRES_IN_STORM;
     public static final ForgeConfigSpec.BooleanValue EXTINGUISH_TORCHES_IN_STORM;
     public static final ForgeConfigSpec.BooleanValue EXTINGUISH_BURNING_ENTITIES;
@@ -32,11 +37,20 @@ public final class RainCommonConfig {
 
         b.comment("Dynamic Weather & Wind Simulation").push("weather");
         ENABLE_DYNAMIC_INTENSITY = b
-            .comment("Automatically vary rainfall between drizzle, light, moderate, heavy, and storm intensities.")
+            .comment("Automatically vary rainfall between drizzle, sunshower, light, moderate, heavy, storm, and hail intensities.")
             .define("enableDynamicIntensity", true);
+        ALLOW_NATURAL_SUNSHOWER = b
+            .comment("Allow occasional warm daytime sunshowers with live rainbows.")
+            .define("allowNaturalSunshower", true);
+        ALLOW_NATURAL_HAIL = b
+            .comment("Allow occasional brief hailstorms during severe thunderstorms.")
+            .define("allowNaturalHail", true);
         WIND_STRENGTH_MULTIPLIER = b
             .comment("Global multiplier for wind speed and rain slant angle (0.0 - 2.0).")
             .defineInRange("windStrengthMultiplier", 1.0, 0.0, 2.0);
+        ENABLE_WIND_PUSH = b
+            .comment("During severe storm/hail gusts, gently push exposed dropped items and lightly tug exposed players (never pushes while sneaking, flying, or indoors).")
+            .define("enableWindPush", true);
         DRYING_DURATION_SECONDS = b
             .comment("Approximate seconds for wet ground and humidity to dry completely after rain stops (sunlight dries faster).")
             .defineInRange("dryingDurationSeconds", 150, 20, 900);
@@ -54,7 +68,7 @@ public final class RainCommonConfig {
             .defineInRange("puddleAttemptsPerTick", 5, 1, 24);
         MAX_PUDDLES_PER_CHUNK = b
             .comment("Maximum number of rain puddle blocks permitted inside a single chunk.")
-            .defineInRange("maxPuddlesPerChunk", 48, 4, 180);
+            .defineInRange("maxPuddlesPerChunk", 52, 4, 180);
         PUDDLE_FORMATION_SPEED = b
             .comment("Multiplier for how quickly puddles appear and deepen (0.1 - 3.0).")
             .defineInRange("puddleFormationSpeed", 1.0, 0.1, 3.0);
@@ -85,6 +99,12 @@ public final class RainCommonConfig {
         SOFTEN_DIRT_TO_MUD = b
             .comment("Very gradually turn plain dirt directly beneath a deep level-4 puddle into mud during heavy storms.")
             .define("softenDirtToMud", true);
+        ACCELERATE_COPPER_OXIDATION = b
+            .comment("Gently accelerate oxidation on exposed unwaxed copper blocks during heavy rain and storms.")
+            .define("accelerateCopperOxidation", true);
+        SOAK_EXPOSED_SPONGES = b
+            .comment("Dry sponges left uncovered outdoors in heavy rain or storms gradually turn into wet sponges.")
+            .define("soakExposedSponges", true);
         EXTINGUISH_CAMPFIRES_IN_STORM = b
             .comment("Unprotected sky-exposed campfires slowly hiss and can be extinguished during downpour storms.")
             .define("extinguishCampfiresInStorm", true);

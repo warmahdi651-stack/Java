@@ -16,6 +16,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -45,7 +49,12 @@ public final class RainCommand {
                             FloatArgumentType.getFloat(ctx, "angleDegrees"))))))
             .then(Commands.literal("rainbow")
                 .requires(src -> src.hasPermission(2))
-                .executes(ctx -> triggerRainbow(ctx.getSource())))
+                .executes(ctx -> triggerRainbow(ctx.getSource(), false))
+                .then(Commands.literal("now")
+                    .executes(ctx -> triggerRainbow(ctx.getSource(), true))))
+            .then(Commands.literal("lightning")
+                .requires(src -> src.hasPermission(2))
+                .executes(ctx -> summonLightning(ctx.getSource())))
             .then(Commands.literal("clearpuddles")
                 .requires(src -> src.hasPermission(2))
                 .executes(ctx -> clearPuddles(ctx.getSource(), 40))
@@ -56,7 +65,16 @@ public final class RainCommand {
         dispatcher.register(Commands.literal("rrain").redirect(node));
     }
 
+    private static boolean checkSky(CommandSourceStack src) {
+        if (!ServerWeatherManager.supportsSkyWeather(src.getLevel())) {
+            src.sendFailure(Component.translatable("realisticrain.command.no_sky"));
+            return false;
+        }
+        return true;
+    }
+
     private static int showStatus(CommandSourceStack src) {
+        if (!checkSky(src)) return 0;
         ServerLevel level = src.getLevel();
         WeatherSavedData data = WeatherSavedData.get(level);
         BlockPos pos = BlockPos.containing(src.getPosition());
@@ -77,6 +95,7 @@ public final class RainCommand {
     }
 
     private static int setStage(CommandSourceStack src, String stageName) {
+        if (!checkSky(src)) return 0;
         RainStage stage = RainStage.byId(stageName);
         if (stage == null) {
             src.sendFailure(Component.translatable("realisticrain.command.invalid_stage", stageName));
@@ -91,6 +110,7 @@ public final class RainCommand {
     }
 
     private static int setWetness(CommandSourceStack src, float value) {
+        if (!checkSky(src)) return 0;
         ServerLevel level = src.getLevel();
         WeatherSavedData data = WeatherSavedData.get(level);
         data.setWetness(value);
@@ -100,6 +120,7 @@ public final class RainCommand {
     }
 
     private static int setWind(CommandSourceStack src, float speed, float angleDeg) {
+        if (!checkSky(src)) return 0;
         ServerLevel level = src.getLevel();
         WeatherSavedData data = WeatherSavedData.get(level);
         data.setWindBaseSpeed(speed);
@@ -120,18 +141,51 @@ public final class RainCommand {
         return 1;
     }
 
-    private static int triggerRainbow(CommandSourceStack src) {
+    private static int triggerRainbow(CommandSourceStack src, boolean setGoldenHour) {
+        if (!checkSky(src)) return 0;
         ServerLevel level = src.getLevel();
         WeatherSavedData data = WeatherSavedData.get(level);
-        data.setWetness(Math.max(data.getWetness(), 0.72F));
+        data.setWetness(Math.max(data.getWetness(), 0.78F));
         data.setRainbowTimer(2800.0F);
         if (data.getIntensity() > 0.35F) {
             level.setWeatherParameters(12000, 0, false, false);
             data.setStage(RainStage.CLEAR);
             data.setTargetIntensity(0.0F);
         }
+        if (setGoldenHour) {
+            long dayBase = (level.getDayTime() / 24000L) * 24000L;
+            level.setDayTime(dayBase + 10600L);
+            ServerWeatherManager.syncToDimension(level, data, 0.0F, 0.0, 0.0);
+            src.sendSuccess(() -> Component.translatable("realisticrain.command.rainbow_now"), true);
+            return 1;
+        }
         ServerWeatherManager.syncToDimension(level, data, 0.0F, 0.0, 0.0);
         src.sendSuccess(() -> Component.translatable("realisticrain.command.rainbow"), true);
+
+        float sunY = Mth.cos(level.getSunAngle(1.0F));
+        float sunElevDeg = (float) Math.toDegrees(Math.asin(Mth.clamp(sunY, -1.0F, 1.0F)));
+        boolean brightMoon = sunElevDeg < -5.0F && level.getMoonBrightness() >= 0.70F;
+        if (!brightMoon && (sunElevDeg < 4.0F || sunElevDeg > 42.0F)) {
+            src.sendSuccess(() -> Component.translatable("realisticrain.command.rainbow_hint"), false);
+        }
+        return 1;
+    }
+
+    private static int summonLightning(CommandSourceStack src) {
+        if (!checkSky(src)) return 0;
+        ServerLevel level = src.getLevel();
+        Vec3 pos = src.getPosition();
+        float yaw = src.getRotation().y * Mth.DEG_TO_RAD;
+        double tx = pos.x - Mth.sin(yaw) * 26.0;
+        double tz = pos.z + Mth.cos(yaw) * 26.0;
+        int ty = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(tx), Mth.floor(tz));
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        if (bolt != null) {
+            bolt.moveTo(tx, ty, tz);
+            bolt.setVisualOnly(true); // Dramatic visual strike without burning down player's builds
+            level.addFreshEntity(bolt);
+        }
+        src.sendSuccess(() -> Component.translatable("realisticrain.command.lightning"), true);
         return 1;
     }
 

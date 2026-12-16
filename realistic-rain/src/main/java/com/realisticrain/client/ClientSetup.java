@@ -3,14 +3,19 @@ package com.realisticrain.client;
 import com.realisticrain.block.ModBlocks;
 import com.realisticrain.block.RainPuddleBlock;
 import com.realisticrain.client.gui.RainConfigScreen;
+import com.realisticrain.client.particle.EaveStreamParticle;
+import com.realisticrain.client.particle.FireflyParticle;
+import com.realisticrain.client.particle.HailParticle;
 import com.realisticrain.client.particle.RainMistParticle;
 import com.realisticrain.client.particle.RainSplashParticle;
 import com.realisticrain.client.particle.RoofDripParticle;
 import com.realisticrain.client.particle.SprayDropParticle;
 import com.realisticrain.client.particle.WaterRippleParticle;
+import com.realisticrain.client.particle.WindLeafParticle;
 import com.realisticrain.client.render.AtmosphereRenderer;
 import com.realisticrain.client.render.RainbowRenderer;
 import com.realisticrain.client.render.ScreenDropletsRenderer;
+import com.realisticrain.client.render.StormSkyRenderer;
 import com.realisticrain.client.render.WetnessRenderer;
 import com.realisticrain.particle.ModParticles;
 import net.minecraft.client.renderer.BiomeColors;
@@ -33,8 +38,10 @@ public final class ClientSetup {
         );
 
         MinecraftForge.EVENT_BUS.register(new RainClientTicker());
-        MinecraftForge.EVENT_BUS.addListener(WetnessRenderer::onRenderLevelStage);
+        // Register StormSkyRenderer before RainbowRenderer so rainbows glow cleanly over distant shafts/clouds
+        MinecraftForge.EVENT_BUS.addListener(StormSkyRenderer::onRenderLevelStage);
         MinecraftForge.EVENT_BUS.addListener(RainbowRenderer::onRenderLevelStage);
+        MinecraftForge.EVENT_BUS.addListener(WetnessRenderer::onRenderLevelStage);
         MinecraftForge.EVENT_BUS.addListener(AtmosphereRenderer::onRenderFog);
         MinecraftForge.EVENT_BUS.addListener(AtmosphereRenderer::onComputeFogColor);
         MinecraftForge.EVENT_BUS.addListener(ScreenDropletsRenderer::onRenderOverlay);
@@ -46,6 +53,10 @@ public final class ClientSetup {
         event.registerSpriteSet(ModParticles.ROOF_DRIP.get(), RoofDripParticle.Provider::new);
         event.registerSpriteSet(ModParticles.RAIN_MIST.get(), RainMistParticle.Provider::new);
         event.registerSpriteSet(ModParticles.SPRAY_DROP.get(), SprayDropParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.WIND_LEAF.get(), WindLeafParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.HAIL.get(), HailParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.FIREFLY.get(), FireflyParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.EAVE_STREAM.get(), EaveStreamParticle.Provider::new);
     }
 
     private static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {

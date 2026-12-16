@@ -56,10 +56,22 @@ jobs:
             "assets/realisticrain/lang/en_us.json" \
             "assets/realisticrain/lang/fa_ir.json" \
             "assets/realisticrain/textures/environment/rain_near.png" \
+            "assets/realisticrain/textures/environment/storm_clouds.png" \
+            "assets/realisticrain/textures/environment/wet_surface_mask.png" \
+            "assets/realisticrain/textures/environment/rain_shaft.png" \
             "assets/realisticrain/textures/block/rain_puddle.png" \
+            "assets/realisticrain/particles/wind_leaf.json" \
+            "assets/realisticrain/particles/hail.json" \
+            "assets/realisticrain/particles/firefly.json" \
+            "assets/realisticrain/particles/eave_stream.json" \
             "assets/realisticrain/sounds/rain_steady_loop.ogg" \
             "assets/realisticrain/sounds/rain_roof_metal.ogg" \
-            "com/realisticrain/RealisticRainMod.class"; do
+            "assets/realisticrain/sounds/rain_roof_wool.ogg" \
+            "assets/realisticrain/sounds/leaf_rustle_loop.ogg" \
+            "assets/realisticrain/sounds/thunder_crack.ogg" \
+            "com/realisticrain/RealisticRainMod.class" \
+            "com/realisticrain/client/render/StormSkyRenderer.class" \
+            "com/realisticrain/client/particle/HailParticle.class"; do
             echo "$ENTRIES" | grep -qx "$required" || { echo "Missing required entry: $required"; exit 1; }
           done
 
@@ -82,13 +94,14 @@ jobs:
               print(f"Validated {json_count} JSON/mcmeta files; mixin mappings: {lr}")
               mods_toml = z.read('META-INF/mods.toml').decode('utf-8')
               assert '${' not in mods_toml, f"Unexpanded placeholder in mods.toml:\n{mods_toml}"
+              assert '1.1.0' in mods_toml, f"Expected version 1.1.0 in mods.toml:\n{mods_toml}"
               # Confirm JUnit tests ran and produced XML report
               import glob, xml.etree.ElementTree as ET
               reports = glob.glob('build/test-results/test/TEST-*.xml')
               assert reports, "No JUnit test reports found!"
               total_tests = sum(int(ET.parse(r).getroot().attrib['tests']) for r in reports)
               total_fail = sum(int(ET.parse(r).getroot().attrib['failures']) + int(ET.parse(r).getroot().attrib['errors']) for r in reports)
-              assert total_tests >= 3 and total_fail == 0, f"Unexpected test results: tests={total_tests}, fail={total_fail}"
+              assert total_tests >= 5 and total_fail == 0, f"Unexpected test results: tests={total_tests}, fail={total_fail}"
               # Confirm bytecode was reobfuscated to SRG (e.g. m_6810_ / m_7898_ / m_109... method names)
               puddle_cls = z.read('com/realisticrain/block/RainPuddleBlock.class')
               assert b'm_' in puddle_cls and b'renderSnowAndRain' not in puddle_cls, "RainPuddleBlock.class does not appear SRG-reobfuscated"

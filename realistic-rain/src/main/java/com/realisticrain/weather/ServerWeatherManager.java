@@ -17,15 +17,16 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public class ServerWeatherManager {
     private static final int SYNC_INTERVAL_TICKS = 10;
 
+    public static boolean supportsSkyWeather(ServerLevel level) {
+        return level.dimensionType().hasSkyLight() && !level.dimensionType().hasCeiling();
+    }
+
     @SubscribeEvent
     public void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) {
             return;
         }
-        if (!level.dimensionType().hasSkyLight() || level.dimensionType().hasCeiling()) {
-            return;
-        }
-        if (level.players().isEmpty()) {
+        if (!supportsSkyWeather(level) || level.players().isEmpty()) {
             return;
         }
 
@@ -40,9 +41,13 @@ public class ServerWeatherManager {
         boolean vanillaThunder = level.getLevelData().isThundering();
         float vanillaRainLvl = level.getRainLevel(1.0F);
 
-        // If player slept in a bed or ran vanilla /weather clear while manual stage was raining, honor it
-        if (data.isManualStage() && data.getStage().isRaining() && !vanillaRain) {
-            data.setManualStage(false, 0);
+        // Honor vanilla /weather clear, sleeping in a bed, or vanilla /weather rain overriding manual stage
+        if (data.isManualStage()) {
+            if (data.getStage().isRaining() && !vanillaRain) {
+                data.setManualStage(false, 0);
+            } else if (!data.getStage().isRaining() && vanillaRain) {
+                data.setManualStage(false, 0);
+            }
         }
 
         // 1. Update dynamic weather stage smoothly in sync with Minecraft's own weather cycle
@@ -55,15 +60,17 @@ public class ServerWeatherManager {
             } else if (RainCommonConfig.ENABLE_DYNAMIC_INTENSITY.get()) {
                 int hold = data.getStageHoldTicks();
                 if (hold <= 0 || data.getStage() == RainStage.CLEAR) {
-                    RainStage next = pickNextStage(data.getStage(), vanillaThunder, rand);
+                    RainStage next = pickNextStage(data.getStage(), vanillaThunder, level.isDay(), rand);
                     data.setStage(next);
-                    data.setTargetIntensity(next.targetIntensity * (0.90F + rand.nextFloat() * 0.16F));
-                    data.setStageHoldTicks(900 + rand.nextInt(1500)); // 45s - 120s natural shift
+                    data.setTargetIntensity(next.targetIntensity * (0.90F + rand.nextFloat() * 0.14F));
+                    data.setStageHoldTicks(next == RainStage.HAIL ? (500 + rand.nextInt(700)) : (900 + rand.nextInt(1500)));
                 } else {
                     data.setStageHoldTicks(hold - 1);
-                    if (vanillaThunder && data.getStage().ordinal() < RainStage.HEAVY.ordinal()) {
-                        data.setStage(RainStage.STORM);
-                        data.setTargetIntensity(1.0F);
+                    if (vanillaThunder && !data.getStage().isStormy() && data.getStage() != RainStage.HEAVY) {
+                        RainStage storm = (RainCommonConfig.ALLOW_NATURAL_HAIL.get() && rand.nextFloat() < 0.16F)
+                            ? RainStage.HAIL : RainStage.STORM;
+                        data.setStage(storm);
+                        data.setTargetIntensity(storm.targetIntensity);
                     }
                 }
             } else {
@@ -74,7 +81,8 @@ public class ServerWeatherManager {
         }
 
         // Smooth organic intensity ramp (faster on onset, soft natural taper when stopping)
-        float desiredIntensity = data.getStage().isRaining() ? data.getTargetIntensity() * Math.max(0.25F, vanillaRainLvl) : 0.0F;
+        float desiredIntensity = data.getStage().isRaining()
+            ? data.getTargetIntensity() * Math.max(0.28F, vanillaRainLvl) : 0.0F;
         if (data.isManualStage() && data.getStage().isRaining()) {
             desiredIntensity = data.getTargetIntensity();
         }
@@ -83,24 +91,25 @@ public class ServerWeatherManager {
         float nextIntensity = Mth.approach(cur, desiredIntensity, rate);
         data.setIntensity(nextIntensity);
 
-        // 2. Detect shower ending -> trigger post-rain rainbow if ground was sufficiently wet
+        // 2. Rainbow timer: sustained softly during SUNSHOWER, or triggered when a wet shower clears
         boolean nowRaining = nextIntensity > 0.12F;
-        if (data.wasRaining() && !nowRaining && data.getWetness() >= 0.42F) {
-            if (rand.nextFloat() < 0.85F) {
-                data.setRainbowTimer(2200.0F); // ~110 seconds of fading rainbow opportunity
+        if (data.getStage().isSunshower()) {
+            data.setRainbowTimer(Math.max(data.getRainbowTimer(), 1600.0F));
+        } else if (data.wasRaining() && !nowRaining && data.getWetness() >= 0.40F) {
+            if (rand.nextFloat() < 0.88F) {
+                data.setRainbowTimer(2400.0F);
             }
         }
         data.setWasRaining(nowRaining);
-        if (data.getRainbowTimer() > 0.0F) {
-            float decay = nowRaining && nextIntensity > 0.45F ? 6.0F : 1.0F;
+        if (data.getRainbowTimer() > 0.0F && !data.getStage().isSunshower()) {
+            float decay = nowRaining && nextIntensity > 0.48F ? 6.0F : 1.0F;
             data.setRainbowTimer(data.getRainbowTimer() - decay);
         }
 
         // 3. Surface wetness accumulation & natural drying
         float wetness = data.getWetness();
         if (nextIntensity > 0.08F) {
-            // Reaches full wetness in ~25s during storm, ~80s during drizzle
-            float soakRate = (0.00055F + 0.00145F * nextIntensity);
+            float soakRate = 0.00055F + 0.00145F * nextIntensity;
             wetness = Math.min(1.0F, wetness + soakRate);
         } else if (wetness > 0.0F) {
             float drySeconds = Math.max(20.0F, RainCommonConfig.DRYING_DURATION_SECONDS.get());
@@ -116,17 +125,19 @@ public class ServerWeatherManager {
             float targetWind = data.getStage().baseWind * windMul;
             float nextWind = Mth.approach(data.getWindBaseSpeed(), targetWind, 0.004F);
             data.setWindBaseSpeed(nextWind);
-            // Very slow wandering wind angle
             float drift = (float) Math.sin(time * 0.0009) * 0.0008F + (float) Math.cos(time * 0.00037) * 0.0005F;
             data.setWindAngle(Mth.wrapDegrees((float) Math.toDegrees(data.getWindAngle() + drift)) * Mth.DEG_TO_RAD);
         }
 
-        // 5. Puddles & world interactions per player
+        // 5. Puddles, world interactions & gentle storm wind gusts per player
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) continue;
             PuddleManager.tickForPlayer(level, player, data);
             if ((time + player.getId()) % 4 == 0) {
                 WorldRainEffects.tickForPlayer(level, player, data);
+            }
+            if ((time + player.getId()) % 2 == 0) {
+                WorldRainEffects.applyStormWindPush(level, player, data);
             }
         }
 
@@ -136,19 +147,31 @@ public class ServerWeatherManager {
         }
     }
 
-    private static RainStage pickNextStage(RainStage current, boolean thunder, RandomSource rand) {
+    private static RainStage pickNextStage(RainStage current, boolean thunder, boolean isDay, RandomSource rand) {
         if (thunder) {
-            return rand.nextFloat() < 0.72F ? RainStage.STORM : RainStage.HEAVY;
+            float r = rand.nextFloat();
+            if (RainCommonConfig.ALLOW_NATURAL_HAIL.get() && r < 0.16F) {
+                return RainStage.HAIL;
+            }
+            return r < 0.78F ? RainStage.STORM : RainStage.HEAVY;
         }
         if (current == RainStage.CLEAR) {
-            // Storms start gently most of the time (drizzle or light rain)
             float r = rand.nextFloat();
-            if (r < 0.42F) return RainStage.DRIZZLE;
-            if (r < 0.78F) return RainStage.LIGHT;
+            if (isDay && RainCommonConfig.ALLOW_NATURAL_SUNSHOWER.get() && r < 0.12F) {
+                return RainStage.SUNSHOWER;
+            }
+            if (r < 0.44F) return RainStage.DRIZZLE;
+            if (r < 0.80F) return RainStage.LIGHT;
             return RainStage.MODERATE;
         }
-        // Weighted Markov walk to neighboring intensity for silky realism
-        int ord = current.ordinal();
+        if (current == RainStage.SUNSHOWER) {
+            return rand.nextFloat() < 0.55F ? RainStage.DRIZZLE : RainStage.LIGHT;
+        }
+        if (current == RainStage.HAIL) {
+            return RainStage.HEAVY;
+        }
+        // Weighted Markov walk along core progression for silky natural shifts
+        int ord = Mth.clamp(current.ordinal(), RainStage.DRIZZLE.ordinal(), RainStage.HEAVY.ordinal());
         float r = rand.nextFloat();
         int delta = r < 0.30F ? -1 : (r < 0.65F ? 0 : 1);
         int nextOrd = Mth.clamp(ord + delta, RainStage.DRIZZLE.ordinal(), RainStage.HEAVY.ordinal());
@@ -157,7 +180,7 @@ public class ServerWeatherManager {
 
     @SubscribeEvent
     public void onLightningSpawn(EntityJoinLevelEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !supportsSkyWeather(level)) {
             return;
         }
         if (event.getEntity() instanceof LightningBolt bolt && !level.players().isEmpty()) {
@@ -169,16 +192,25 @@ public class ServerWeatherManager {
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ServerLevel level = player.serverLevel();
-            syncToPlayer(player, WeatherSavedData.get(level));
+            syncAppropriateForDimension(player, player.serverLevel());
         }
     }
 
     @SubscribeEvent
     public void onPlayerChangeDim(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ServerLevel level = player.serverLevel();
+            syncAppropriateForDimension(player, player.serverLevel());
+        }
+    }
+
+    private static void syncAppropriateForDimension(ServerPlayer player, ServerLevel level) {
+        if (supportsSkyWeather(level)) {
             syncToPlayer(player, WeatherSavedData.get(level));
+        } else {
+            // Immediately clear weather & audio on client when entering Nether/End (without creating SavedData there)
+            RainNetwork.sendToPlayer(player, new WeatherSyncPacket(
+                RainStage.CLEAR.ordinal(), 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0, 0.0
+            ));
         }
     }
 
@@ -192,7 +224,7 @@ public class ServerWeatherManager {
     public static void forceStage(ServerLevel level, RainStage stage) {
         WeatherSavedData data = WeatherSavedData.get(level);
         if (stage == RainStage.CLEAR) {
-            boolean wasWet = data.getWetness() >= 0.40F || data.getIntensity() >= 0.35F;
+            boolean wasWet = data.getWetness() >= 0.38F || data.getIntensity() >= 0.30F;
             level.setWeatherParameters(12000, 0, false, false);
             data.setStage(RainStage.CLEAR);
             data.setTargetIntensity(0.0F);
@@ -202,7 +234,7 @@ public class ServerWeatherManager {
             }
         } else {
             level.setWeatherParameters(0, 12000, stage.vanillaRain, stage.vanillaThunder);
-            level.setRainLevel(Math.max(level.getRainLevel(1.0F), Math.max(0.35F, stage.targetIntensity * 0.75F)));
+            level.setRainLevel(Math.max(level.getRainLevel(1.0F), Math.max(0.35F, stage.targetIntensity * 0.78F)));
             if (stage.vanillaThunder) {
                 level.setThunderLevel(Math.max(level.getThunderLevel(1.0F), 0.75F));
             } else {
@@ -210,21 +242,23 @@ public class ServerWeatherManager {
             }
             data.setStage(stage);
             data.setTargetIntensity(stage.targetIntensity);
-            data.setIntensity(Math.max(data.getIntensity(), stage.targetIntensity * 0.65F));
+            data.setIntensity(Math.max(data.getIntensity(), stage.targetIntensity * 0.70F));
             data.setWetness(Math.max(data.getWetness(), Math.min(1.0F, stage.targetIntensity * 0.55F)));
+            data.setWindBaseSpeed(stage.baseWind * RainCommonConfig.WIND_STRENGTH_MULTIPLIER.get().floatValue());
             data.setManualStage(true, 6000);
             data.setStageHoldTicks(2400);
+            if (stage.isSunshower()) {
+                data.setRainbowTimer(2400.0F);
+            }
         }
-        syncToDimension(level, data, stage == RainStage.STORM ? 0.65F : 0.0F,
-            level.players().isEmpty() ? 0 : level.players().get(0).getX(),
-            level.players().isEmpty() ? 0 : level.players().get(0).getZ());
+        double lx = level.players().isEmpty() ? 0 : level.players().get(0).getX() + 45.0;
+        double lz = level.players().isEmpty() ? 0 : level.players().get(0).getZ() - 35.0;
+        syncToDimension(level, data, stage.isStormy() ? 0.72F : 0.0F, lx, lz);
     }
 
     public static float computeRainbowStrength(float timerTicks) {
         if (timerTicks <= 0.0F) return 0.0F;
-        // Soft fade-in over first 140 ticks (2400 -> 2260) and fade-out over last 400 ticks
-        float fadeOut = Mth.clamp(timerTicks / 400.0F, 0.0F, 1.0F);
-        return fadeOut;
+        return Mth.clamp(timerTicks / 420.0F, 0.0F, 1.0F);
     }
 
     public static void syncToPlayer(ServerPlayer player, WeatherSavedData data) {

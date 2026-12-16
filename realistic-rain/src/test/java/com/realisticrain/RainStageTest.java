@@ -7,28 +7,65 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RainStageTest {
     @Test
-    void stagesAreMonotonicInIntensityAndPuddleRate() {
-        RainStage[] all = RainStage.values();
-        for (int i = 1; i < all.length; i++) {
-            assertTrue(all[i].targetIntensity > all[i - 1].targetIntensity,
-                all[i] + " should be more intense than " + all[i - 1]);
-            assertTrue(all[i].puddleRate > all[i - 1].puddleRate,
-                all[i] + " should have higher puddleRate than " + all[i - 1]);
-            assertTrue(all[i].baseWind > all[i - 1].baseWind,
-                all[i] + " should have stronger baseWind than " + all[i - 1]);
+    void coreProgressionIsMonotonicInIntensityPuddleRateWindAndCloudCover() {
+        RainStage[] core = RainStage.CORE_PROGRESSION;
+        assertEquals(6, core.length);
+        assertEquals(RainStage.CLEAR, core[0]);
+        assertEquals(RainStage.STORM, core[core.length - 1]);
+        for (int i = 1; i < core.length; i++) {
+            assertTrue(core[i].targetIntensity > core[i - 1].targetIntensity,
+                core[i] + " should be more intense than " + core[i - 1]);
+            assertTrue(core[i].puddleRate > core[i - 1].puddleRate,
+                core[i] + " should have higher puddleRate than " + core[i - 1]);
+            assertTrue(core[i].baseWind > core[i - 1].baseWind,
+                core[i] + " should have stronger baseWind than " + core[i - 1]);
+            assertTrue(core[i].cloudCover > core[i - 1].cloudCover,
+                core[i] + " should have higher cloudCover than " + core[i - 1]);
         }
+    }
+
+    @Test
+    void v1OrdinalsRemainStableForExistingSaves() {
+        assertEquals(0, RainStage.CLEAR.ordinal());
+        assertEquals(1, RainStage.DRIZZLE.ordinal());
+        assertEquals(2, RainStage.LIGHT.ordinal());
+        assertEquals(3, RainStage.MODERATE.ordinal());
+        assertEquals(4, RainStage.HEAVY.ordinal());
+        assertEquals(5, RainStage.STORM.ordinal());
+        assertEquals(6, RainStage.SUNSHOWER.ordinal());
+        assertEquals(7, RainStage.HAIL.ordinal());
+    }
+
+    @Test
+    void specialStagesExposeExpectedFlags() {
+        assertTrue(RainStage.SUNSHOWER.isRaining());
+        assertTrue(RainStage.SUNSHOWER.isSunshower());
+        assertFalse(RainStage.SUNSHOWER.isStormy());
+        assertFalse(RainStage.SUNSHOWER.hasHail());
+
+        assertTrue(RainStage.HAIL.isRaining());
+        assertTrue(RainStage.HAIL.isStormy());
+        assertTrue(RainStage.HAIL.hasHail());
+        assertTrue(RainStage.HAIL.vanillaThunder);
+
+        assertTrue(RainStage.STORM.isStormy());
+        assertFalse(RainStage.STORM.hasHail());
+        assertFalse(RainStage.CLEAR.isRaining());
     }
 
     @Test
     void lookupByIdAndOrdinalHandlesInvalidInputs() {
         assertEquals(RainStage.DRIZZLE, RainStage.byId("drizzle"));
         assertEquals(RainStage.STORM, RainStage.byId(" STORM "));
+        assertEquals(RainStage.SUNSHOWER, RainStage.byId("SunShower"));
+        assertEquals(RainStage.HAIL, RainStage.byId("hail"));
         assertNull(RainStage.byId("monsoon"));
         assertNull(RainStage.byId(null));
 
         assertEquals(RainStage.CLEAR, RainStage.fromOrdinal(-1));
         assertEquals(RainStage.CLEAR, RainStage.fromOrdinal(999));
         assertEquals(RainStage.HEAVY, RainStage.fromOrdinal(RainStage.HEAVY.ordinal()));
+        assertEquals(RainStage.HAIL, RainStage.fromOrdinal(RainStage.HAIL.ordinal()));
     }
 
     @Test

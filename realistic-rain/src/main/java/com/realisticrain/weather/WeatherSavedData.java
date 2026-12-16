@@ -14,7 +14,7 @@ public class WeatherSavedData extends SavedData {
     private float wetness = 0.0F;
     private float windBaseSpeed = 0.12F;
     private float windAngle = 0.65F; // radians
-    private float rainbowTimer = 0.0F; // ticks remaining (0..2400)
+    private float rainbowTimer = 0.0F; // ticks remaining
     private int stageHoldTicks = 0;
     private boolean manualWind = false;
     private int manualWindTicks = 0;
@@ -28,11 +28,12 @@ public class WeatherSavedData extends SavedData {
 
     public static WeatherSavedData load(CompoundTag tag) {
         WeatherSavedData data = new WeatherSavedData();
-        data.stage = RainStage.fromOrdinal(tag.getInt("Stage"));
+        RainStage parsed = tag.contains("StageId") ? RainStage.byId(tag.getString("StageId")) : null;
+        data.stage = parsed != null ? parsed : RainStage.fromOrdinal(tag.getInt("Stage"));
         data.targetIntensity = Mth.clamp(tag.getFloat("TargetIntensity"), 0.0F, 1.0F);
         data.intensity = Mth.clamp(tag.getFloat("Intensity"), 0.0F, 1.0F);
         data.wetness = Mth.clamp(tag.getFloat("Wetness"), 0.0F, 1.0F);
-        data.windBaseSpeed = Mth.clamp(tag.getFloat("WindSpeed"), 0.0F, 2.0F);
+        data.windBaseSpeed = Mth.clamp(tag.getFloat("WindSpeed"), 0.0F, 2.5F);
         data.windAngle = tag.getFloat("WindAngle");
         data.rainbowTimer = Mth.clamp(tag.getFloat("RainbowTimer"), 0.0F, 3600.0F);
         data.stageHoldTicks = Math.max(0, tag.getInt("StageHoldTicks"));
@@ -42,6 +43,7 @@ public class WeatherSavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag) {
+        tag.putString("StageId", stage.id);
         tag.putInt("Stage", stage.ordinal());
         tag.putFloat("TargetIntensity", targetIntensity);
         tag.putFloat("Intensity", intensity);

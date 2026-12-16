@@ -22,6 +22,14 @@ public final class ModParticles {
         PARTICLES.register("rain_mist", () -> new SimpleParticleType(false));
     public static final RegistryObject<SimpleParticleType> SPRAY_DROP =
         PARTICLES.register("spray_drop", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> WIND_LEAF =
+        PARTICLES.register("wind_leaf", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> HAIL =
+        PARTICLES.register("hail", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> FIREFLY =
+        PARTICLES.register("firefly", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> EAVE_STREAM =
+        PARTICLES.register("eave_stream", () -> new SimpleParticleType(false));
 
     public static void register(IEventBus bus) {
         PARTICLES.register(bus);
