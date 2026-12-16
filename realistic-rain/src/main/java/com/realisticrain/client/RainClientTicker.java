@@ -1,0 +1,71 @@
+package com.realisticrain.client;
+
+import com.realisticrain.client.render.ScreenDropletsRenderer;
+import com.realisticrain.client.render.WetnessRenderer;
+import com.realisticrain.client.sound.RainSoundEngine;
+import com.realisticrain.config.RainClientConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+public class RainClientTicker {
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        Player player = mc.player;
+        if (level == null || player == null) {
+            return;
+        }
+        if (mc.isPaused()) {
+            RainSoundEngine.tick(mc, level, player);
+            return;
+        }
+
+        ShelterAnalyzer.tick(level, player);
+        ClientWeatherState.tick(level, player);
+        RainSoundEngine.tick(mc, level, player);
+        RainParticleSpawner.tick(mc, level, player);
+        ScreenDropletsRenderer.tick(mc, player);
+    }
+
+    @SubscribeEvent
+    public void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        if (!RainClientConfig.ENABLE_THUNDER_SHAKE.get()) {
+            return;
+        }
+        float shake = ClientWeatherState.getThunderShake();
+        if (shake <= 0.01F) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        float t = mc.level.getGameTime() + (float) event.getPartialTick();
+        float amp = shake * 1.4F;
+        event.setPitch(event.getPitch() + Mth.sin(t * 2.9F) * amp);
+        event.setRoll(event.getRoll() + Mth.cos(t * 3.7F) * amp * 0.85F);
+    }
+
+    @SubscribeEvent
+    public void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        RainSoundEngine.stopAll();
+        ClientWeatherState.reset();
+        ShelterAnalyzer.reset();
+        ScreenDropletsRenderer.clear();
+        WetnessRenderer.clearCache();
+    }
+
+    @SubscribeEvent
+    public void onRespawn(ClientPlayerNetworkEvent.Clone event) {
+        WetnessRenderer.clearCache();
+        ScreenDropletsRenderer.clear();
+    }
+}

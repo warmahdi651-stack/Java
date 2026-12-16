@@ -1,0 +1,85 @@
+{
+  "rain_drizzle": {
+    "sounds": [
+      { "name": "realisticrain:rain_drizzle_loop", "stream": false }
+    ]
+  },
+  "rain_steady": {
+    "sounds": [
+      { "name": "realisticrain:rain_steady_loop", "stream": false }
+    ]
+  },
+  "rain_heavy": {
+    "sounds": [
+      { "name": "realisticrain:rain_heavy_loop", "stream": false }
+    ]
+  },
+  "rain_wind": {
+    "sounds": [
+      { "name": "realisticrain:rain_wind_loop", "stream": false }
+    ]
+  },
+  "rain_muffled": {
+    "sounds": [
+      { "name": "realisticrain:rain_muffled_loop", "stream": false }
+    ]
+  },
+  "rain_roof_wood": {
+    "sounds": [
+      { "name": "realisticrain:rain_roof_wood", "stream": false }
+    ]
+  },
+  "rain_roof_metal": {
+    "sounds": [
+      { "name": "realisticrain:rain_roof_metal", "stream": false }
+    ]
+  },
+  "rain_roof_glass": {
+    "sounds": [
+      { "name": "realisticrain:rain_roof_glass", "stream": false }
+    ]
+  },
+  "rain_roof_leaves": {
+    "sounds": [
+      { "name": "realisticrain:rain_roof_leaves", "stream": false }
+    ]
+  },
+  "rain_roof_stone": {
+    "sounds": [
+      { "name": "realisticrain:rain_roof_stone", "stream": false }
+    ]
+  },
+  "puddle_step": {
+    "subtitle": "subtitles.realisticrain.puddle_step",
+    "sounds": [
+      "realisticrain:puddle_step_1",
+      "realisticrain:puddle_step_2"
+    ]
+  },
+  "puddle_splash": {
+    "subtitle": "subtitles.realisticrain.puddle_splash",
+    "sounds": [
+      "realisticrain:puddle_splash"
+    ]
+  },
+  "water_drip": {
+    "subtitle": "subtitles.realisticrain.water_drip",
+    "sounds": [
+      "realisticrain:water_drip_1",
+      "realisticrain:water_drip_2"
+    ]
+  },
+  "thunder_distant": {
+    "subtitle": "subtitles.realisticrain.thunder_distant",
+    "sounds": [
+      { "name": "realisticrain:thunder_distant_1", "stream": false },
+      { "name": "realisticrain:thunder_distant_2", "stream": false }
+    ]
+  },
+  "sizzle_rain": {
+    "subtitle": "subtitles.realisticrain.sizzle_rain",
+    "sounds": [
+      "realisticrain:sizzle_rain"
+    ]
+  }
+}

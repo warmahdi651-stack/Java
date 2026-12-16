@@ -1,0 +1,91 @@
+name: Build Realistic Rain Mod (Forge 1.20.1)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, 'arena/**' ]
+    paths:
+      - 'realistic-rain/**'
+      - '.github/workflows/build-realistic-rain.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: realistic-rain
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Compile, test, and build reobfuscated Forge JAR
+        run: gradle --no-daemon build --stacktrace
+
+      - name: Verify mod JAR integrity, metadata, refmap, and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAR="$(ls build/libs/realisticrain-1.20.1-*.jar | grep -v -- '-sources\|-slim' | head -n 1)"
+          test -s "$JAR"
+          echo "Built JAR: $JAR"
+          ls -lh "$JAR"
+          sha256sum "$JAR"
+
+          ENTRIES="$(jar tf "$JAR")"
+          for required in \
+            "META-INF/MANIFEST.MF" \
+            "META-INF/mods.toml" \
+            "pack.mcmeta" \
+            "realisticrain.mixins.json" \
+            "realisticrain.refmap.json" \
+            "realisticrain_logo.png" \
+            "assets/realisticrain/sounds.json" \
+            "assets/realisticrain/blockstates/rain_puddle.json" \
+            "assets/realisticrain/lang/en_us.json" \
+            "assets/realisticrain/lang/fa_ir.json" \
+            "assets/realisticrain/textures/environment/rain_near.png" \
+            "assets/realisticrain/textures/block/rain_puddle.png" \
+            "assets/realisticrain/sounds/rain_steady_loop.ogg" \
+            "assets/realisticrain/sounds/rain_roof_metal.ogg" \
+            "com/realisticrain/RealisticRainMod.class"; do
+            echo "$ENTRIES" | grep -qx "$required" || { echo "Missing required entry: $required"; exit 1; }
+          done
+
+          # Ensure MixinConfigs header is set in MANIFEST.MF
+          unzip -p "$JAR" META-INF/MANIFEST.MF | grep -q "MixinConfigs: realisticrain.mixins.json"
+
+          # Validate all packaged JSON files and inspect non-empty Mixin refmap
+          python3 - "$JAR" << 'PY'
+          import json, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              json_count = 0
+              for name in z.namelist():
+                  if name.endswith(('.json', '.mcmeta')):
+                      json.loads(z.read(name).decode('utf-8'))
+                      json_count += 1
+              refmap = json.loads(z.read('realisticrain.refmap.json').decode('utf-8'))
+              mappings = refmap.get('mappings', {})
+              assert mappings, f"refmap has no mappings: {refmap}"
+              print(f"Validated {json_count} JSON/mcmeta files; refmap targets: {list(mappings.keys())}")
+              mods_toml = z.read('META-INF/mods.toml').decode('utf-8')
+              assert '${' not in mods_toml, f"Unexpanded placeholder in mods.toml:\n{mods_toml}"
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: realisticrain-1.20.1-forge-jar
+          path: realistic-rain/build/libs/realisticrain-1.20.1-*.jar
+          if-no-files-found: error
+          retention-days: 30

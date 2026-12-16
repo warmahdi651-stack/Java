@@ -1,0 +1,18 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "realisticrain:block/rain_puddle",
+    "top": "realisticrain:block/rain_puddle_center"
+  },
+  "elements": [
+    {
+      "from": [1.5, 0.2, 1.5],
+      "to": [14.5, 0.65, 14.5],
+      "shade": false,
+      "faces": {
+        "up": { "uv": [0, 0, 16, 16], "texture": "#top", "tintindex": 0 }
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "multipart": [
+    { "when": { "level": "1" }, "apply": { "model": "realisticrain:block/rain_puddle_center_1" } },
+    { "when": { "level": "2" }, "apply": { "model": "realisticrain:block/rain_puddle_center_2" } },
+    { "when": { "level": "3" }, "apply": { "model": "realisticrain:block/rain_puddle_center_3" } },
+    { "when": { "level": "4" }, "apply": { "model": "realisticrain:block/rain_puddle_center_4" } },
+
+    { "when": { "level": "1", "north": "true" }, "apply": { "model": "realisticrain:block/rain_puddle_side_1", "y": 0 } },
+    { "when": { "level": "1", "east": "true" },  "apply": { "model": "realisticrain:block/rain_puddle_side_1", "y": 90 } },
+    { "when": { "level": "1", "south": "true" }, "apply": { "model": "realisticrain:block/rain_puddle_side_1", "y": 180 } },
+    { "when": { "level": "1", "west": "true" },  "apply": { "model": "realisticrain:block/rain_puddle_side_1", "y": 270 } },
+
+    { "when": { "level": "2", "north": "true" }, "apply": { "model": "realisticrain:block/rain_puddle_side_2", "y": 0 } },
+    { "when": { "level": "2", "east": "true" },  "apply": { "model": "realisticrain:block/rain_puddle_side_2", "y": 90 } },
+    { "when": { "level": "2", "south": "true" }, "apply": { "model": "realisticrain:block/rain_puddle_side_2", "y": 180 } },
+    { "when": { "level": "2", "west": "true" },  "apply": { "model": "realisticrain:block/rain_puddle_side_2", "y": 270 } },
+
+    { "when": { "level": "3", "north": "true" }, "apply": { "model": "realisticrain:block/rain_puddle_side_3", "y": 0 } },
+    { "when": { "level": "3", "east": "true" },  "apply": { "model": "realisticrain:block/rain_puddle_side_3", "y": 90 } },
+    { "when": { "level": "3", "south": "true" }, "apply": { "model": "realisticrain:block/rain_puddle_side_3", "y": 180 } },
+    { "when": { "level": "3", "west": "true" },  "apply": { "model": "realisticrain:block/rain_puddle_side_3", "y": 270 } }
+  ]
+}
